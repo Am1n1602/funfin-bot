@@ -174,3 +174,13 @@ def test_legacy_two_digit_year_dates():
     raw = pd.DataFrame({"SYMBOL": ["A", "B"], "SERIES": ["EQ", "EQ"], "CLOSE": ["1", "2"],
                         "TIMESTAMP": ["13-Jul-20", "13-JUL-2020"]})
     assert (bhavcopy.parse(raw)["date"] == pd.Timestamp("2020-07-13")).all()
+
+
+def test_adjust_split_when_prev_close_not_adjusted():
+    df = pd.DataFrame({"date": pd.to_datetime(["2019-12-18", "2019-12-19", "2019-12-20"]),
+                       "open": [1290.0, 129.2, 131.0], "high": [1295.0, 131.0, 132.0],
+                       "low": [1285.0, 128.0, 129.0], "close": [1292.5, 130.2, 130.3],
+                       "prev_close": [1286.2, 1292.5, 130.2]})
+    out = adjust_symbol(df)
+    assert out["close"].iloc[0] == pytest.approx(129.25)
+    assert len(out.attrs["actions"]) == 1

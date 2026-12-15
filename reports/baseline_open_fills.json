@@ -1,0 +1,241 @@
+{
+  "generated": "2026-12-15T16:40:13",
+  "data": {
+    "first": "2012-01-02",
+    "last": "2026-12-15",
+    "days": 3688,
+    "corporate_actions": {
+      "JUNIORBEES": [
+        {
+          "date": "2012-03-05",
+          "ratio": 0.9889673860447111
+        },
+        {
+          "date": "2012-04-30",
+          "ratio": 0.9865646758850641
+        },
+        {
+          "date": "2020-02-03",
+          "ratio": 0.9716254285035468
+        },
+        {
+          "date": "2020-11-17",
+          "ratio": 1.0130172470325922
+        },
+        {
+          "date": "2026-02-02",
+          "ratio": 0.9842655665355463
+        }
+      ],
+      "NIFTYBEES": [
+        {
+          "date": "2019-12-19",
+          "ratio": 0.1
+        },
+        {
+          "date": "2020-02-03",
+          "ratio": 0.9806558150507194
+        },
+        {
+          "date": "2026-02-02",
+          "ratio": 0.9849335611899697
+        }
+      ]
+    }
+  },
+  "assumptions": {
+    "capital": 50000.0,
+    "slippage_per_side": 0.0005,
+    "fill": "open",
+    "costs": "Zerodha equity-ETF delivery (Dec 2026)",
+    "cash_rate": 0.0,
+    "rf_for_sharpe": 0.0,
+    "grid": {
+      "sma": [
+        50,
+        100,
+        150,
+        200,
+        250
+      ],
+      "band": [
+        0.0,
+        0.01,
+        0.02
+      ]
+    }
+  },
+  "folds": [
+    {
+      "train": "2012-01-01..2014-12-31",
+      "test": "2015-01-01..2015-12-31",
+      "params": {
+        "sma": 150,
+        "band": 0.0
+      },
+      "train_sharpe": 1.148
+    },
+    {
+      "train": "2013-01-01..2015-12-31",
+      "test": "2016-01-01..2016-12-31",
+      "params": {
+        "sma": 150,
+        "band": 0.01
+      },
+      "train_sharpe": 0.607
+    },
+    {
+      "train": "2014-01-01..2016-12-31",
+      "test": "2017-01-01..2017-12-31",
+      "params": {
+        "sma": 50,
+        "band": 0.01
+      },
+      "train_sharpe": 0.962
+    },
+    {
+      "train": "2015-01-01..2017-12-31",
+      "test": "2018-01-01..2018-12-31",
+      "params": {
+        "sma": 100,
+        "band": 0.0
+      },
+      "train_sharpe": 1.159
+    },
+    {
+      "train": "2016-01-01..2018-12-31",
+      "test": "2019-01-01..2019-12-31",
+      "params": {
+        "sma": 50,
+        "band": 0.02
+      },
+      "train_sharpe": 1.636
+    },
+    {
+      "train": "2017-01-01..2019-12-31",
+      "test": "2020-01-01..2020-12-31",
+      "params": {
+        "sma": 50,
+        "band": 0.0
+      },
+      "train_sharpe": 1.57
+    },
+    {
+      "train": "2018-01-01..2020-12-31",
+      "test": "2021-01-01..2021-12-31",
+      "params": {
+        "sma": 50,
+        "band": 0.0
+      },
+      "train_sharpe": 1.843
+    },
+    {
+      "train": "2019-01-01..2021-12-31",
+      "test": "2022-01-01..2022-12-31",
+      "params": {
+        "sma": 50,
+        "band": 0.01
+      },
+      "train_sharpe": 2.006
+    },
+    {
+      "train": "2020-01-01..2022-12-31",
+      "test": "2023-01-01..2023-12-31",
+      "params": {
+        "sma": 50,
+        "band": 0.01
+      },
+      "train_sharpe": 1.782
+    },
+    {
+      "train": "2021-01-01..2023-12-31",
+      "test": "2024-01-01..2024-12-31",
+      "params": {
+        "sma": 50,
+        "band": 0.01
+      },
+      "train_sharpe": 1.456
+    }
+  ],
+  "oos_trend_filter": {
+    "start": "2015-01-01",
+    "end": "2024-12-31",
+    "final_equity": 101377.17,
+    "cagr": 0.07325079082384911,
+    "vol": 0.14212659216394055,
+    "sharpe": 0.5797944364852694,
+    "max_drawdown": -0.3763636804123859,
+    "months": 120,
+    "pct_positive_months": 0.48333333333333334,
+    "longest_losing_streak_m": 4,
+    "worst_month": -0.20014217706601178,
+    "trades": 45,
+    "win_rate": 0.4888888888888889,
+    "avg_trade_ret": 0.018735648522793018,
+    "max_bars_held": 175,
+    "total_trade_costs": 1364.7753635973554
+  },
+  "oos_buy_and_hold": {
+    "start": "2015-01-01",
+    "end": "2024-12-31",
+    "final_equity": 160983.88,
+    "cagr": 0.1240566320429295,
+    "vol": 0.1501049738366001,
+    "sharpe": 0.8713759218843857,
+    "max_drawdown": -0.3540426896792225,
+    "months": 120,
+    "pct_positive_months": 0.5916666666666667,
+    "longest_losing_streak_m": 4,
+    "worst_month": -0.22926082184223961,
+    "trades": 0,
+    "win_rate": NaN,
+    "avg_trade_ret": NaN,
+    "max_bars_held": 2467,
+    "total_trade_costs": 9.36780973175501
+  },
+  "oos_trend_filter_2x_costs": {
+    "start": "2015-01-01",
+    "end": "2024-12-31",
+    "final_equity": 94785.38,
+    "cagr": 0.06605825603125681,
+    "vol": 0.14213031283641364,
+    "sharpe": 0.5315059196652555,
+    "max_drawdown": -0.38085409752374055,
+    "months": 120,
+    "pct_positive_months": 0.475,
+    "longest_losing_streak_m": 4,
+    "worst_month": -0.20345714473984544,
+    "trades": 45,
+    "win_rate": 0.4444444444444444,
+    "avg_trade_ret": 0.017214654956138643,
+    "max_bars_held": 175,
+    "total_trade_costs": 2680.55361570705
+  },
+  "oos_trend_filter_1d_late": {
+    "start": "2015-01-01",
+    "end": "2024-12-31",
+    "final_equity": 261368.6,
+    "cagr": 0.17988091209651347,
+    "vol": 0.16183728514647394,
+    "sharpe": 1.1218638013368132,
+    "max_drawdown": -0.1633782548111664,
+    "months": 120,
+    "pct_positive_months": 0.55,
+    "longest_losing_streak_m": 3,
+    "worst_month": -0.07696801542610965,
+    "trades": 45,
+    "win_rate": 0.6,
+    "avg_trade_ret": 0.0402967765790997,
+    "max_bars_held": 175,
+    "total_trade_costs": 1749.7147515210554
+  },
+  "criteria": {
+    "positive_months>=60%": false,
+    "losing_streak<=3m": false,
+    "max_dd<15%": false,
+    "sharpe>1": false,
+    "hold<=20d": false,
+    "trades>=100": false,
+    "cagr>benchmark": false
+  }
+}

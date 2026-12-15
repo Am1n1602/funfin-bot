@@ -10,7 +10,7 @@ places no orders and holds no broker credentials.
 |---|---|
 | `funfin/data/bhavcopy.py` | Download + parse NSE CM bhavcopy (legacy and UDiFF formats), cached per day |
 | `funfin/data/indices.py` | NSE daily index closes (`ind_close_all`) |
-| `funfin/data/adjust.py` | Split/bonus adjustment from NSE's adjusted `prev_close` |
+| `funfin/data/adjust.py` | Split/bonus adjustment from NSE's adjusted `prev_close`, with a price-jump fallback when NSE leaves it unadjusted (NIFTYBEES 1:10, Dec 2019) |
 | `funfin/costs.py` | Zerodha charges (delivery, ETF delivery, intraday), Dec 2026 rates |
 | `funfin/backtest.py` | Next-open fills, whole shares, cash only, slippage + charges on every fill |
 | `funfin/metrics.py` | CAGR, Sharpe, drawdown, % positive months, losing streaks, pass criteria |
@@ -24,7 +24,8 @@ places no orders and holds no broker credentials.
 pip install -r requirements.txt
 python -m pytest -q
 python scripts/run_baseline.py sync --start 2012-01-01   # ~3,500 daily files, polite 0.35s pause
-python scripts/run_baseline.py run                       # writes reports/baseline.{md,json}
+python scripts/run_baseline.py run                       # writes reports/baseline.{md,json}; fills at next-day VWAP
+python scripts/run_baseline.py run --fill open --tag baseline_open_fills   # same with raw opening prints
 ```
 
 `nsearchives.nseindia.com` must be reachable. The `baseline-backtest` GitHub workflow

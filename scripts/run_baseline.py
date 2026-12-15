@@ -62,15 +62,33 @@ def load_prices(a) -> pd.DataFrame:
     parts, actions = [], {}
     for sym, g in raw.groupby("symbol"):
         adj = adjust_symbol(g)
+        acts = adj.attrs.pop("actions")  # drop before concat: pandas compares attrs and chokes on frames
         parts.append(adj)
-        if len(adj.attrs["actions"]):
-            actions[sym] = adj.attrs["actions"].assign(date=lambda d: d["date"].dt.date.astype(str)).to_dict("records")
+        if len(acts):
+            actions[sym] = acts.assign(date=lambda d: d["date"].dt.date.astype(str)).to_dict("records")
     return pd.concat(parts), actions
+
+
+def fill_prices(prices: pd.DataFrame, how: str) -> pd.DataFrame:
+    """Execution price for next-day fills.
+
+    NSE bhavcopy ``open`` for ETFs is the first print, which for NIFTYBEES in 2020-22
+    is often 10-20% away from the rest of the day (thin pre-open auction). A bot can't
+    count on those prints either way, so the default fills at the day's VWAP
+    (turnover / volume), which a staggered or limit-order execution can realistically
+    get. ``open`` keeps the raw first print for comparison.
+    """
+    if how == "open":
+        return wide(prices, "open")
+    p = prices.assign(vwap=prices["turnover"] / prices["volume"])
+    ok = p["vwap"].between(p["low"], p["high"])
+    p["vwap"] = p["vwap"].where(ok, p["close"])
+    return wide(p, "vwap")
 
 
 def cmd_run(a):
     prices, actions = load_prices(a)
-    open_, close = wide(prices, "open"), wide(prices, "close")
+    open_, close = fill_prices(prices, a.fill), wide(prices, "close")
     if ETF not in close:
         sys.exit(f"{ETF} missing from data")
     open_, close = open_[[ETF]], close[[ETF]]
@@ -96,7 +114,7 @@ def cmd_run(a):
         "generated": dt.datetime.now().isoformat(timespec="seconds"),
         "data": {"first": str(close.index[0].date()), "last": str(close.index[-1].date()),
                  "days": int(len(close)), "corporate_actions": actions},
-        "assumptions": {"capital": CAPITAL, "slippage_per_side": SLIPPAGE,
+        "assumptions": {"capital": CAPITAL, "slippage_per_side": SLIPPAGE, "fill": a.fill,
                         "costs": "Zerodha equity-ETF delivery (Dec 2026)",
                         "cash_rate": a.cash_rate, "rf_for_sharpe": a.rf, "grid": GRID},
         "folds": [{"train": f"{f.train_start.date()}..{f.train_end.date()}",
@@ -154,7 +172,8 @@ def render_md(r, oos_start, oos_end) -> str:
         "",
         f"Out-of-sample {oos_start.date()} to {oos_end.date()}, walk-forward (3-year train, 1-year test), "
         f"₹{r['assumptions']['capital']:,.0f} start, Zerodha ETF delivery costs, "
-        f"{r['assumptions']['slippage_per_side']:.2%} slippage per side, fills at next open. "
+        f"{r['assumptions']['slippage_per_side']:.2%} slippage per side, fills at next day's "
+        f"{'VWAP' if r['assumptions']['fill'] == 'vwap' else 'open'}. "
         "2025 onward is locked as holdout.",
         "",
         "| Strategy | CAGR | Sharpe | Max DD | Positive months | Worst losing streak (m) | Trades | Final |",
@@ -193,6 +212,8 @@ def main():
     r.add_argument("--rf", type=float, default=0.0)
     r.add_argument("--holdout", action="store_true")
     r.add_argument("--tag")
+    r.add_argument("--fill", choices=["vwap", "open"], default="vwap",
+                   help="next-day execution price (default vwap; open = raw first print)")
     a = p.parse_args()
     {"sync": cmd_sync, "run": cmd_run}[a.cmd](a)
 
