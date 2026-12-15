@@ -1,0 +1,43 @@
+# Milestone 3: momentum and newer strategies on Nifty 500 (80/20 split)
+
+Full table: [`reports/nifty500/summary.md`](nifty500/summary.md). Per-strategy JSON (every grid
+point's train and test numbers), test trades and equity curves are next to it.
+
+## Setup
+
+- Universe: point-in-time Nifty 500 proxy. NSE does not publish historical constituents and the
+  bhavcopy has no share counts, so each month we take the top 500 EQ stocks by 6-month median
+  traded value (min ₹20, at least a year listed), delisted names included. On the latest (Dec 2026) data it
+  matches 385 of today's 500 official members.
+- Split: evaluation 2013-01-01 to 2024-12-31, train first 80% (to 2022-08-03), test the last 20%
+  (2022-08-04 to 2024-12-31). 2025-26 stays an untouched holdout. Same windows as the
+  mean-reversion re-run.
+- ₹50,000, 5 equal slots (~₹10k tickets), every holding exits within 20 sessions, a stock that
+  exits can't come back for 20 sessions, next-day VWAP fills, 0.1% slippage per side, Zerodha
+  delivery charges (≈0.38% round trip on ₹10k incl. DP) on top.
+- Parameters picked on train Sharpe only; the pick is run once on test.
+
+## Result
+
+Only `lowvol_high52` clears the bar on the test window (40.0%/yr, Sharpe 1.97, max DD -11.9%,
+66% positive months; still Sharpe 1.58 with costs and slippage doubled). Read it with three caveats:
+
+1. **It failed the same bar in training.** 2013-2022: 17.2%/yr and Sharpe 0.90 (beats the
+   Nifty 500's 12.6% / 0.80), but max DD -36.9% (Mar 2020) and only 51% positive months.
+2. **The test window was kind to these strategies.** Aug 2022 - Dec 2024 was a strong mid and
+   small cap run (Nifty 500 index: 18.4%/yr, 69% positive months). Every breakout/momentum
+   variant looks better in test than train.
+3. **It was designed after seeing round-1 test numbers** (it combines the two best round-1
+   signals), so its test result is not fully out of sample. 84 trials in total across 9 strategies.
+
+The 2025-26 holdout (which includes the early-2025 small-cap fall) is the honest check for it.
+
+## What we learned
+
+- Plain breakouts, squeezes and gap-drift lose to costs in 2013-2022 (train Sharpe 0.3-0.4).
+- Momentum families earn money but carry -50% or worse drawdowns without a crash guard: the
+  market filter only blocks new entries, and 20-day holds still ride a crash month.
+- Low volatility is the ingredient that helps consistency most (lowvol_momentum: 4 of 8 grid
+  points pass on test; median test Sharpe 1.45).
+- Residual momentum had the best training run (35.7%/yr, Sharpe 1.25) but fell apart on test
+  (Sharpe 0.57, DD -39.5%): a reminder that the best train Sharpe is not a forecast.
