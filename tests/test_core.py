@@ -168,3 +168,9 @@ def test_walk_forward_runs_and_respects_holdout():
     assert res.equity.index[-1] < pd.Timestamp("2025-01-01")
     assert res.equity.index[0] >= pd.Timestamp("2017-01-01")
     assert len(folds) == 8
+
+
+def test_legacy_two_digit_year_dates():
+    raw = pd.DataFrame({"SYMBOL": ["A", "B"], "SERIES": ["EQ", "EQ"], "CLOSE": ["1", "2"],
+                        "TIMESTAMP": ["13-Jul-20", "13-JUL-2020"]})
+    assert (bhavcopy.parse(raw)["date"] == pd.Timestamp("2020-07-13")).all()

@@ -65,7 +65,11 @@ def parse(raw: pd.DataFrame) -> pd.DataFrame:
         if c not in df:
             df[c] = pd.NA
     df = df[COLUMNS].copy()
-    df["date"] = pd.to_datetime(df["date"].str.strip(), format=fmt)
+    d = df["date"].str.strip()
+    if fmt == "%d-%b-%Y":  # a few 2020 legacy files use two-digit years (13-Jul-20)
+        two = d.str.len() == 9
+        d = d.where(~two, d.str[:7] + "20" + d.str[7:])
+    df["date"] = pd.to_datetime(d, format=fmt)
     for c in ("symbol", "series", "isin"):
         df[c] = df[c].astype("string").str.strip()
     for c in ("open", "high", "low", "close", "prev_close", "volume", "turnover", "trades"):
