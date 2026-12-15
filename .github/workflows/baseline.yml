@@ -1,0 +1,51 @@
+name: baseline-backtest
+
+# Tests run on every push. The NSE sync + baseline job is manual only:
+# nsearchives.nseindia.com answers 403 to GitHub-hosted runners, so it needs
+# a self-hosted runner (or run `scripts/run_baseline.py` locally and commit reports/).
+on:
+  workflow_dispatch:
+  push:
+    paths: ["funfin/**", "scripts/**", "tests/**", ".github/workflows/baseline.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  baseline:
+    if: github.event_name == 'workflow_dispatch'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: nse-data-${{ github.run_id }}
+          restore-keys: nse-data-
+      - name: Sync NSE data (2012 onward)
+        run: python scripts/run_baseline.py sync --start 2012-01-01
+      - name: Run baseline (holdout locked)
+        run: python scripts/run_baseline.py run
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/
+          git diff --cached --quiet || git commit -m "Update baseline report [skip ci]"
+          git push
