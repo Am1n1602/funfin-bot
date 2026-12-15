@@ -41,3 +41,11 @@ The 2025-26 holdout (which includes the early-2025 small-cap fall) is the honest
   points pass on test; median test Sharpe 1.45).
 - Residual momentum had the best training run (35.7%/yr, Sharpe 1.25) but fell apart on test
   (Sharpe 0.57, DD -39.5%): a reminder that the best train Sharpe is not a forecast.
+
+## Round 3: crash guards (12 more trials, 96 total)
+
+Tried on train data for `lowvol_high52` and `lowvol_momentum`: hard stops of 7% and 10%, and
+selling everything when the Nifty 500 closes below its 200-day average. None brings the training
+drawdown under -31% (range -31% to -43%), and most cut training returns. The losses come from long
+mid/small-cap bear phases (2015-16, 2018-19, March 2020), not single crash days, so 20-day trades
+keep re-entering into them. Script: `scripts/crash_guard_check.py`.
