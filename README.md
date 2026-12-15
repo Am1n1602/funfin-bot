@@ -28,5 +28,7 @@ python scripts/run_baseline.py run                       # writes reports/baseli
 python scripts/run_baseline.py run --fill open --tag baseline_open_fills   # same with raw opening prints
 ```
 
-`nsearchives.nseindia.com` must be reachable. The `baseline-backtest` GitHub workflow
-does the same on every push and commits `reports/` back to the branch.
+`nsearchives.nseindia.com` must be reachable. It answers 403 to GitHub-hosted runners,
+so the `baseline-backtest` workflow only runs the tests on push; the sync + report job is
+manual (`workflow_dispatch`) and needs a self-hosted runner. Otherwise run it locally and
+commit `reports/`.

@@ -1,7 +1,8 @@
 name: baseline-backtest
 
-# Downloads NSE bhavcopy + index closes (cached between runs) and runs the
-# milestone-1 baseline. The report is committed back to the branch under reports/.
+# Tests run on every push. The NSE sync + baseline job is manual only:
+# nsearchives.nseindia.com answers 403 to GitHub-hosted runners, so it needs
+# a self-hosted runner (or run `scripts/run_baseline.py` locally and commit reports/).
 on:
   workflow_dispatch:
   push:
@@ -11,7 +12,19 @@ permissions:
   contents: write
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
   baseline:
+    if: github.event_name == 'workflow_dispatch'
+    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -20,7 +33,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q
       - uses: actions/cache@v4
         with:
           path: data
