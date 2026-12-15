@@ -1,7 +1,7 @@
 """Round 3 check: do hard stops (7%/10%) or selling everything when the Nifty 500 drops below
 its 200-day average fix the training drawdown of the low-vol strategies? (12 trials; it does not)."""
 import sys,time; sys.path.insert(0,'scripts')
-import run_nifty500 as r, pandas as pd
+import run_momentum_n500 as r, pandas as pd
 from funfin.strategies import momentum as mo
 from funfin.backtest import run_backtest
 from funfin.metrics import summarize

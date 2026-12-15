@@ -20,7 +20,7 @@ places no orders and holds no broker credentials.
 | `scripts/run_baseline.py` | `sync` data, then `run` the milestone-1 report into `reports/` |
 | `scripts/run_mean_reversion.py` | Milestone-2 walk-forward on stocks (`--universe stocks`) or index ETFs (`--universe etf`) |
 | `funfin/strategies/momentum.py` | Milestone 3: slot engine (20-day time stop, trailing stop, market filter) plus breakout, momentum, low-vol, 52-week-high, squeeze, gap-drift, residual-momentum and pullback signals; point-in-time Nifty 500 proxy |
-| `scripts/run_nifty500.py` | Milestone-3 runner: Nifty 500 universe, 80/20 train/test split, train-only parameter picks, stress tests |
+| `scripts/run_momentum_n500.py` | Milestone-3 runner: Nifty 500 universe, 80/20 train/test split, train-only parameter picks, stress tests |
 | `reports/milestone3.md` | Milestone-3 summary; full table in `reports/nifty500/summary.md` |
 | `reports/milestone2.md` | Milestone-2 summary: mean reversion fails the bar (costs exceed the edge) |
 
@@ -34,8 +34,8 @@ python scripts/run_baseline.py run                       # writes reports/baseli
 python scripts/run_baseline.py run --fill open --tag baseline_open_fills   # same with raw opening prints
 python scripts/run_mean_reversion.py run                 # stocks, ~1.5 min after a one-off ~1 min load
 python scripts/run_mean_reversion.py run --universe etf  # index ETFs
-python scripts/run_nifty500.py run                       # milestone 3, all strategies (~15 min)
-python scripts/run_nifty500.py run --only lowvol_high52  # one strategy; summary.md keeps the rest
+python scripts/run_momentum_n500.py run                       # milestone 3, all strategies (~15 min)
+python scripts/run_momentum_n500.py run --only lowvol_high52  # one strategy; summary.md keeps the rest
 ```
 
 `nsearchives.nseindia.com` must be reachable. It answers 403 to GitHub-hosted runners,

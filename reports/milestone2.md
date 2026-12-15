@@ -53,6 +53,13 @@ Details: [stocks](mean_reversion.md), [stocks, open fills](mean_reversion_open_f
   2015-24 results showed the plain RSI(2) rules losing to costs. That look slightly flatters the
   tuned stock numbers above, so the true out-of-sample result is, if anything, worse.
 
+## Re-run on Nifty 500 with an 80/20 split (aman's request)
+
+See [nifty500_split.md](nifty500_split.md). Train 2013-01 to 2022-08, test 2022-08 to 2024-12, holdout still locked.
+Point-in-time Nifty 500 proxy: test 18.1%/yr, Sharpe 0.86, DD -29%, 66% positive months. Today's
+Nifty 500 list (biased): test 17.7%/yr, Sharpe 1.03, DD -22%, 59% positive months. Both fail the
+15% drawdown limit, and both only match buying the Nifty 500 index over that window (18.4%/yr, DD -16%).
+
 ## Recommendation
 
 Drop short-term mean reversion for this account size. Under Indian delivery costs, swing trades
