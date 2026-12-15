@@ -1,0 +1,61 @@
+# Milestone 2: short-term mean reversion (2-10 day holds), result: fails the bar
+
+All numbers are walk-forward out of sample, 2015-01-01 to 2024-12-31, ₹50,000 start, cash only,
+Zerodha delivery costs, fills at the next day's VWAP. The 2025-26 holdout was never loaded.
+
+| Strategy | CAGR | Sharpe | Max DD | Positive months | Trades |
+|---|---|---|---|---|---|
+| **Bar to pass** | > baseline | > 1.0 | better than -15% | ≥ 60% | ≥ 100 |
+| Baseline: NIFTYBEES trend filter (milestone 1) | 8.4% | 0.88 | -19.0% | 48% | 37 |
+| Stocks: RSI(2) dip-buy, top-100 liquid, tuned yearly | 2.6% | 0.25 | -31.3% | 48% | 223 |
+| Same, before any costs or slippage | 6.0% | 0.47 | -30.9% | 54% | 223 |
+| Same, filled at next open instead of VWAP | 2.2% | 0.22 | -37.1% | 45% | 223 |
+| Stocks, classic untuned RSI(2)<10, 5 slots | -23.8% | -1.46 | -93.8% | 29% | 1,985 |
+| Index ETFs (NIFTYBEES/BANKBEES/JUNIORBEES), tuned yearly | 1.2% | 0.24 | -16.9% | 41% | 165 |
+| Index ETFs, before any costs | 3.0% | 0.57 | -12.7% | 48% | 165 |
+
+Details: [stocks](mean_reversion.md), [stocks, open fills](mean_reversion_open_fills.md),
+[ETFs](mean_reversion_etf.md). Trades, daily equity and monthly returns are in the CSVs next to them.
+
+## Why it fails
+
+1. **Costs are larger than the edge.** A ₹10-17k stock delivery round trip costs about 0.6%
+   (STT 0.1% each side, DP ₹15.34 per sell, stamp, plus 0.1% slippage per side). The classic
+   RSI(2) dip in a top-100 stock bounces only 0.2-0.35% on average before costs, so the
+   untuned version trades ~200 times a year and loses most of the account.
+2. **Only deep dips cover the costs.** Requiring a 10%+ fall over 3 days lifts the gross bounce
+   to about 1.2% per trade, and the walk-forward picked that filter every single year. But those
+   setups are rare (~22 trades a year), so the account sits in cash most of the time, and the
+   losers are large (avg loss -5.4%, worst -39.6%: buying stocks that are falling hard
+   sometimes means buying the start of a collapse). Hence low CAGR *and* a -31% drawdown.
+3. **ETFs are cheap to trade but barely mean-revert.** Index dips bounce ~0.4-0.5% before
+   costs in the best settings, about 3%/yr gross while invested only part of the time.
+4. **Fragile.** Doubling costs or trading one day late turns both versions negative.
+   Year-to-year results swing from -11% (2015) to +23% (2024) on stocks.
+
+## What was done about bias
+
+- **Survivorship:** the universe is rebuilt monthly from the full NSE bhavcopy (every EQ stock that
+  traded), so 53 of the 285 stocks that were ever in it had disappeared by end-2024 (mergers,
+  delistings, moves out of EQ). Restricting to survivors made little difference here (top-100
+  liquid stocks rarely die), but the code keeps the unbiased universe.
+- **Delisted holdings:** a held stock with no price for 5 sessions is sold at its last close
+  minus 25% (it happened 0 times in the tuned run).
+- **Corporate actions:** NSE leaves `prev_close` unadjusted for some bonuses and demergers. These
+  showed up as fake -60% to -90% "crashes" (ADANIENT 2015, NYKAA 2022, VBL 2024, TATACHEM 2020,
+  CENTURYTEX 2019, DEEPAKNTR 2014), which would have wrecked or flattered results. Unexplained
+  opening gaps beyond -40%/+100% are now treated as actions; real collapses (YESBANK, DHFL,
+  JETAIRWAYS, FINANTECH) open near the prior close and are kept.
+- **Dividends** are not added back (bhavcopy prices aren't dividend-adjusted), which understates
+  returns by roughly the 1-1.5% dividend yield times the fraction of time invested.
+- **Tuning:** each year's parameters come only from the 3 years before it. The grid (48 stock
+  combos, 24 ETF combos) was widened once, to add the deep-dip filter, after a first look at
+  2015-24 results showed the plain RSI(2) rules losing to costs. That look slightly flatters the
+  tuned stock numbers above, so the true out-of-sample result is, if anything, worse.
+
+## Recommendation
+
+Drop short-term mean reversion for this account size. Under Indian delivery costs, swing trades
+need a per-trade edge well above 0.6%, which points to the plan's next candidate,
+**momentum/breakout with a 20-day time stop** (fewer, larger moves per trade), possibly with a
+liquid-fund ETF earning ~6% while in cash. The milestone-1 trend filter remains the benchmark.

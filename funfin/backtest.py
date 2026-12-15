@@ -17,7 +17,6 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-import numpy as np
 import pandas as pd
 
 from .costs import EQUITY_DELIVERY, ZerodhaCosts
@@ -83,8 +82,15 @@ def run_backtest(
     rebalance: pd.Series | None = None,
     start: pd.Timestamp | None = None,
     end: pd.Timestamp | None = None,
+    stale_exit_days: int = 0,
+    stale_haircut: float = 0.25,
 ) -> BacktestResult:
-    """Simulate ``targets`` (weights, rows = signal dates) on ``open_``/``close`` (wide frames)."""
+    """Simulate ``targets`` (weights, rows = signal dates) on ``open_``/``close`` (wide frames).
+
+    ``stale_exit_days`` > 0: a held stock with no close for that many sessions in a row
+    (suspended, delisted, moved out of the EQ series) is written off and sold at its last
+    close less ``stale_haircut``, so a dead position can't sit in the book at a stale price.
+    """
     open_, close = open_.align(close, join="inner")
     targets = targets.reindex(index=close.index, columns=close.columns).fillna(0.0)
     if (targets < 0).any().any() or (targets.sum(axis=1) > 1 + 1e-9).any():
@@ -107,6 +113,8 @@ def run_backtest(
     daily_cash = (1 + cash_rate) ** (1 / 252) - 1
 
     loc = {d: i for i, d in enumerate(close.index)}
+    missing = dict.fromkeys(symbols, 0)
+    stale_exits = []
     for n, day in enumerate(dates):
         i = loc[day]
         cash *= 1 + daily_cash
@@ -160,6 +168,23 @@ def run_backtest(
                 # symbols we could not price keep their old target so we retry
         # --- mark to close --------------------------------------------------------
         px_close = close.loc[day]
+        if stale_exit_days:
+            for s in symbols:
+                if not pos[s]:
+                    missing[s] = 0
+                    continue
+                missing[s] = missing[s] + 1 if math.isnan(px_close[s]) else 0
+                if missing[s] >= stale_exit_days:
+                    qty = pos[s]
+                    px = _last_valid(close[s], day) * (1 - stale_haircut)
+                    c = costs.charges("sell", qty * px)
+                    cash += qty * px - c
+                    total_costs += c
+                    fills.append((day, s, "stale_exit", qty, px, c))
+                    _close_trade(open_trades, trades, s, day, px, qty, c)
+                    pos[s] = 0
+                    missing[s] = 0
+                    stale_exits.append((day, s))
         val = cash
         for s in symbols:
             if pos[s]:

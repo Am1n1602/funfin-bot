@@ -16,7 +16,10 @@ places no orders and holds no broker credentials.
 | `funfin/metrics.py` | CAGR, Sharpe, drawdown, % positive months, losing streaks, pass criteria |
 | `funfin/walkforward.py` | 3-year train / 1-year test walk-forward with a locked holdout (2025 on) |
 | `funfin/strategies/trend_filter.py` | Baseline: NIFTYBEES above N-day SMA, else cash |
+| `funfin/strategies/mean_reversion.py` | Milestone 2: RSI(2) / deep-dip buying in uptrends, point-in-time liquid universe |
 | `scripts/run_baseline.py` | `sync` data, then `run` the milestone-1 report into `reports/` |
+| `scripts/run_mean_reversion.py` | Milestone-2 walk-forward on stocks (`--universe stocks`) or index ETFs (`--universe etf`) |
+| `reports/milestone2.md` | Milestone-2 summary: mean reversion fails the bar (costs exceed the edge) |
 
 ## Run
 
@@ -26,6 +29,8 @@ python -m pytest -q
 python scripts/run_baseline.py sync --start 2012-01-01   # ~3,500 daily files, polite 0.35s pause
 python scripts/run_baseline.py run                       # writes reports/baseline.{md,json}; fills at next-day VWAP
 python scripts/run_baseline.py run --fill open --tag baseline_open_fills   # same with raw opening prints
+python scripts/run_mean_reversion.py run                 # stocks, ~1.5 min after a one-off ~1 min load
+python scripts/run_mean_reversion.py run --universe etf  # index ETFs
 ```
 
 `nsearchives.nseindia.com` must be reachable. It answers 403 to GitHub-hosted runners,
