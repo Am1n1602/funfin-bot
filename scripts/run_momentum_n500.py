@@ -109,14 +109,22 @@ STRATEGIES = {
 
 # --------------------------------------------------------------------------- data
 def load(end: str) -> pd.DataFrame:
-    cache = DATA / f"eq_adjusted_2012-01-01_{end}.pkl"
+    """Company shares only (ISIN INE...; ETFs and other funds, ISIN INF..., are dropped), with EQ
+    and BE (trade-for-trade) series merged: NSE moves stocks under surveillance into BE for weeks
+    (SUZLON Oct 2023 - Jan 2024) and they stay tradable for delivery, so an EQ-only history
+    shows a fake gap that the stale-exit rule would write off at -25%."""
+    cache = DATA / f"eqbe_shares_2012-01-01_{end}.pkl"
     if cache.exists():
         return pickle.loads(cache.read_bytes())
     t0 = time.time()
-    raw = BhavcopyStore(DATA / "bhavcopy").load(dt.date(2012, 1, 1), dt.date.fromisoformat(end))
+    raw = BhavcopyStore(DATA / "bhavcopy").load(dt.date(2012, 1, 1), dt.date.fromisoformat(end),
+                                                series=("EQ", "BE"))
     if raw.empty:
         sys.exit("no bhavcopy cached: run `python scripts/run_baseline.py sync` first")
-    raw = raw.dropna(subset=["close"]).drop_duplicates(["symbol", "date"], keep="last")
+    raw = raw[~raw["isin"].astype(str).str.startswith("INF")]
+    raw["_eq"] = raw["series"] == "EQ"
+    raw = (raw.dropna(subset=["close"]).sort_values(["symbol", "date", "_eq"])
+           .drop_duplicates(["symbol", "date"], keep="last").drop(columns="_eq"))
     print(f"loaded {len(raw):,} EQ rows, {raw['symbol'].nunique()} symbols in {time.time() - t0:.0f}s")
     parts = []
     for _, g in raw.groupby("symbol", sort=False):

@@ -1,7 +1,7 @@
 {
   "strategy": "momentum_pullback",
   "description": "Buy a 5-day dip of 5-8% in a top-20% momentum stock",
-  "generated": "2026-12-15T19:41:42",
+  "generated": "2026-12-16T21:31:32",
   "train_window": [
     "2013-01-01",
     "2022-08-03"
@@ -19,45 +19,45 @@
   "slippage_per_side": 0.001,
   "trials": 8,
   "chosen_params": {
-    "dip": 0.05,
-    "trail": 0.0,
-    "regime": true
+    "dip": 0.08,
+    "trail": 0.1,
+    "regime": false
   },
   "train": {
     "start": "2013-01-01",
     "end": "2022-08-03",
-    "final_equity": 256912.89,
-    "cagr": 0.18619893045755442,
-    "vol": 0.27802719317660196,
-    "sharpe": 0.7663082933682167,
-    "max_drawdown": -0.5329033593450879,
+    "final_equity": 159187.14,
+    "cagr": 0.128418453696171,
+    "vol": 0.32189581874406953,
+    "sharpe": 0.5457917285465023,
+    "max_drawdown": -0.631291220974821,
     "months": 116,
-    "pct_positive_months": 0.49137931034482757,
-    "longest_losing_streak_m": 7,
-    "worst_month": -0.19346593213096652,
-    "trades": 461,
-    "win_rate": 0.5097613882863341,
-    "avg_trade_ret": 0.02341571981598522,
-    "max_bars_held": 20,
-    "total_trade_costs": 44329.394512773026
+    "pct_positive_months": 0.5431034482758621,
+    "longest_losing_streak_m": 5,
+    "worst_month": -0.20457326831790035,
+    "trades": 779,
+    "win_rate": 0.43645699614890887,
+    "avg_trade_ret": 0.012024590211188811,
+    "max_bars_held": 23,
+    "total_trade_costs": 44804.75911759511
   },
   "test": {
     "start": "2022-08-04",
     "end": "2024-12-31",
-    "final_equity": 59830.79,
-    "cagr": 0.07734711038151532,
-    "vol": 0.29307839261634666,
-    "sharpe": 0.40875020957585534,
-    "max_drawdown": -0.3033410033928793,
+    "final_equity": 66042.7,
+    "cagr": 0.12243608861980926,
+    "vol": 0.2967193077672682,
+    "sharpe": 0.550116073290908,
+    "max_drawdown": -0.2616937115203607,
     "months": 29,
-    "pct_positive_months": 0.41379310344827586,
-    "longest_losing_streak_m": 7,
-    "worst_month": -0.1575400440000707,
-    "trades": 137,
-    "win_rate": 0.49635036496350365,
-    "avg_trade_ret": 0.01031973182791783,
+    "pct_positive_months": 0.5862068965517241,
+    "longest_losing_streak_m": 5,
+    "worst_month": -0.10564336763270288,
+    "trades": 186,
+    "win_rate": 0.45161290322580644,
+    "avg_trade_ret": 0.010227478208829632,
     "max_bars_held": 20,
-    "total_trade_costs": 5516.0517989043165
+    "total_trade_costs": 7786.521749355478
   },
   "test_criteria": {
     "positive_months>=60%": false,
@@ -72,56 +72,56 @@
     "test, 2x costs and slippage": {
       "start": "2022-08-04",
       "end": "2024-12-31",
-      "final_equity": 51955.89,
-      "cagr": 0.016054078691723594,
-      "vol": 0.29472649045668714,
-      "sharpe": 0.20391535184970386,
-      "max_drawdown": -0.32010559273111683,
+      "final_equity": 54223.13,
+      "cagr": 0.03422738825200322,
+      "vol": 0.29758704651744866,
+      "sharpe": 0.26694129624185586,
+      "max_drawdown": -0.3067907184786187,
       "months": 29,
-      "pct_positive_months": 0.3793103448275862,
-      "longest_losing_streak_m": 7,
-      "worst_month": -0.15742047061039155,
-      "trades": 137,
-      "win_rate": 0.49635036496350365,
-      "avg_trade_ret": 0.004437791475326627,
+      "pct_positive_months": 0.4482758620689655,
+      "longest_losing_streak_m": 5,
+      "worst_month": -0.11453500951195039,
+      "trades": 186,
+      "win_rate": 0.43010752688172044,
+      "avg_trade_ret": 0.004372981213539912,
       "max_bars_held": 20,
-      "total_trade_costs": 10559.958633051388
+      "total_trade_costs": 14640.006829623686
     },
     "test, orders 1 day late": {
       "start": "2022-08-04",
       "end": "2024-12-31",
-      "final_equity": 64358.56,
-      "cagr": 0.11046606807374926,
-      "vol": 0.28720579185836403,
-      "sharpe": 0.5193475134241381,
-      "max_drawdown": -0.30963976199279875,
+      "final_equity": 72337.72,
+      "cagr": 0.16566283079061672,
+      "vol": 0.2898755381383155,
+      "sharpe": 0.6896748258734743,
+      "max_drawdown": -0.21319967539092943,
       "months": 29,
-      "pct_positive_months": 0.4482758620689655,
-      "longest_losing_streak_m": 6,
-      "worst_month": -0.14959329501663288,
-      "trades": 137,
-      "win_rate": 0.5036496350364964,
-      "avg_trade_ret": 0.011269140353765491,
+      "pct_positive_months": 0.5172413793103449,
+      "longest_losing_streak_m": 3,
+      "worst_month": -0.11761804297389078,
+      "trades": 186,
+      "win_rate": 0.46236559139784944,
+      "avg_trade_ret": 0.012058126701868808,
       "max_bars_held": 20,
-      "total_trade_costs": 5725.683801243746
+      "total_trade_costs": 7978.612396943421
     },
     "test, fills at raw open": {
       "start": "2022-08-04",
       "end": "2024-12-31",
-      "final_equity": 63932.9,
-      "cagr": 0.10741182091013157,
-      "vol": 0.29540671808158575,
-      "sharpe": 0.503661204937576,
-      "max_drawdown": -0.29601477646991414,
+      "final_equity": 59168.76,
+      "cagr": 0.07238311299250233,
+      "vol": 0.3030020510872211,
+      "sharpe": 0.3904574069194715,
+      "max_drawdown": -0.3053160757119068,
       "months": 29,
-      "pct_positive_months": 0.4482758620689655,
-      "longest_losing_streak_m": 7,
-      "worst_month": -0.14990310531005313,
-      "trades": 137,
-      "win_rate": 0.4744525547445255,
-      "avg_trade_ret": 0.012164500769519138,
+      "pct_positive_months": 0.5172413793103449,
+      "longest_losing_streak_m": 5,
+      "worst_month": -0.11931769270903181,
+      "trades": 186,
+      "win_rate": 0.45698924731182794,
+      "avg_trade_ret": 0.007443205093300568,
       "max_bars_held": 20,
-      "total_trade_costs": 5654.308562761259
+      "total_trade_costs": 7374.892959425953
     }
   },
   "benchmark_nifty500_index": {
@@ -163,9 +163,9 @@
     }
   },
   "grid_on_test": {
-    "median_sharpe": 0.7119294518268303,
-    "min_sharpe": 0.2655532758247321,
-    "max_sharpe": 1.1835977532657114,
+    "median_sharpe": 0.38283975008602467,
+    "min_sharpe": -0.08380717746162611,
+    "max_sharpe": 0.9347317248026112,
     "n_passing_all": 0
   },
   "all_runs": [
@@ -176,20 +176,20 @@
         "regime": false
       },
       "train": {
-        "cagr": 0.1307,
-        "sharpe": 0.5473,
-        "max_drawdown": -0.5413,
-        "pct_positive_months": 0.5862,
+        "cagr": 0.0728,
+        "sharpe": 0.3852,
+        "max_drawdown": -0.6707,
+        "pct_positive_months": 0.5517,
         "trades": 579,
         "win_rate": 0.494
       },
       "test": {
-        "cagr": 0.3263,
-        "sharpe": 1.1602,
-        "max_drawdown": -0.3249,
-        "pct_positive_months": 0.6207,
-        "trades": 145,
-        "win_rate": 0.5241
+        "cagr": 0.0512,
+        "sharpe": 0.3244,
+        "max_drawdown": -0.2744,
+        "pct_positive_months": 0.5172,
+        "trades": 146,
+        "win_rate": 0.4795
       }
     },
     {
@@ -199,20 +199,20 @@
         "regime": true
       },
       "train": {
-        "cagr": 0.1862,
-        "sharpe": 0.7663,
-        "max_drawdown": -0.5329,
-        "pct_positive_months": 0.4914,
-        "trades": 461,
-        "win_rate": 0.5098
+        "cagr": -0.0064,
+        "sharpe": 0.1172,
+        "max_drawdown": -0.7752,
+        "pct_positive_months": 0.4483,
+        "trades": 465,
+        "win_rate": 0.4774
       },
       "test": {
-        "cagr": 0.0773,
-        "sharpe": 0.4088,
-        "max_drawdown": -0.3033,
-        "pct_positive_months": 0.4138,
+        "cagr": -0.0618,
+        "sharpe": -0.0838,
+        "max_drawdown": -0.3829,
+        "pct_positive_months": 0.3793,
         "trades": 137,
-        "win_rate": 0.4964
+        "win_rate": 0.4307
       }
     },
     {
@@ -222,20 +222,20 @@
         "regime": false
       },
       "train": {
-        "cagr": 0.0491,
-        "sharpe": 0.3142,
-        "max_drawdown": -0.4317,
-        "pct_positive_months": 0.5431,
-        "trades": 795,
-        "win_rate": 0.4239
+        "cagr": 0.0518,
+        "sharpe": 0.3226,
+        "max_drawdown": -0.53,
+        "pct_positive_months": 0.5259,
+        "trades": 790,
+        "win_rate": 0.4329
       },
       "test": {
-        "cagr": 0.0332,
-        "sharpe": 0.2656,
-        "max_drawdown": -0.3846,
-        "pct_positive_months": 0.5172,
+        "cagr": 0.0252,
+        "sharpe": 0.2386,
+        "max_drawdown": -0.3286,
+        "pct_positive_months": 0.5517,
         "trades": 196,
-        "win_rate": 0.4694
+        "win_rate": 0.4439
       }
     },
     {
@@ -245,20 +245,20 @@
         "regime": true
       },
       "train": {
-        "cagr": -0.0265,
-        "sharpe": 0.0325,
-        "max_drawdown": -0.5513,
+        "cagr": -0.0026,
+        "sharpe": 0.1204,
+        "max_drawdown": -0.5452,
         "pct_positive_months": 0.4224,
-        "trades": 595,
-        "win_rate": 0.4067
+        "trades": 601,
+        "win_rate": 0.4077
       },
       "test": {
-        "cagr": 0.0706,
-        "sharpe": 0.3887,
-        "max_drawdown": -0.2617,
-        "pct_positive_months": 0.4828,
-        "trades": 187,
-        "win_rate": 0.4492
+        "cagr": -0.0149,
+        "sharpe": 0.0984,
+        "max_drawdown": -0.3507,
+        "pct_positive_months": 0.5517,
+        "trades": 185,
+        "win_rate": 0.4324
       }
     },
     {
@@ -268,66 +268,66 @@
         "regime": false
       },
       "train": {
-        "cagr": 0.0928,
-        "sharpe": 0.4416,
-        "max_drawdown": -0.5295,
-        "pct_positive_months": 0.5517,
-        "trades": 553,
-        "win_rate": 0.5063
+        "cagr": 0.039,
+        "sharpe": 0.2831,
+        "max_drawdown": -0.6668,
+        "pct_positive_months": 0.5776,
+        "trades": 551,
+        "win_rate": 0.5118
       },
       "test": {
-        "cagr": 0.3278,
-        "sharpe": 1.1836,
-        "max_drawdown": -0.2118,
-        "pct_positive_months": 0.6207,
-        "trades": 139,
-        "win_rate": 0.5827
-      }
-    },
-    {
-      "params": {
-        "dip": 0.08,
-        "trail": 0.0,
-        "regime": true
-      },
-      "train": {
-        "cagr": 0.0524,
-        "sharpe": 0.3272,
-        "max_drawdown": -0.5139,
-        "pct_positive_months": 0.4828,
-        "trades": 429,
-        "win_rate": 0.4685
-      },
-      "test": {
-        "cagr": 0.1931,
-        "sharpe": 0.8158,
-        "max_drawdown": -0.2485,
-        "pct_positive_months": 0.5517,
-        "trades": 129,
-        "win_rate": 0.5581
-      }
-    },
-    {
-      "params": {
-        "dip": 0.08,
-        "trail": 0.1,
-        "regime": false
-      },
-      "train": {
-        "cagr": 0.1615,
-        "sharpe": 0.6433,
-        "max_drawdown": -0.4861,
-        "pct_positive_months": 0.6121,
-        "trades": 754,
-        "win_rate": 0.4509
-      },
-      "test": {
-        "cagr": 0.2233,
-        "sharpe": 0.8492,
+        "cagr": 0.2343,
+        "sharpe": 0.9347,
         "max_drawdown": -0.2278,
+        "pct_positive_months": 0.5862,
+        "trades": 142,
+        "win_rate": 0.5634
+      }
+    },
+    {
+      "params": {
+        "dip": 0.08,
+        "trail": 0.0,
+        "regime": true
+      },
+      "train": {
+        "cagr": -0.057,
+        "sharpe": -0.0829,
+        "max_drawdown": -0.6606,
+        "pct_positive_months": 0.4483,
+        "trades": 434,
+        "win_rate": 0.4516
+      },
+      "test": {
+        "cagr": 0.1639,
+        "sharpe": 0.7271,
+        "max_drawdown": -0.2132,
         "pct_positive_months": 0.5517,
-        "trades": 181,
-        "win_rate": 0.4917
+        "trades": 130,
+        "win_rate": 0.5692
+      }
+    },
+    {
+      "params": {
+        "dip": 0.08,
+        "trail": 0.1,
+        "regime": false
+      },
+      "train": {
+        "cagr": 0.1284,
+        "sharpe": 0.5458,
+        "max_drawdown": -0.6313,
+        "pct_positive_months": 0.5431,
+        "trades": 779,
+        "win_rate": 0.4365
+      },
+      "test": {
+        "cagr": 0.1224,
+        "sharpe": 0.5501,
+        "max_drawdown": -0.2617,
+        "pct_positive_months": 0.5862,
+        "trades": 186,
+        "win_rate": 0.4516
       }
     },
     {
@@ -337,20 +337,20 @@
         "regime": true
       },
       "train": {
-        "cagr": 0.0304,
-        "sharpe": 0.2485,
-        "max_drawdown": -0.4857,
-        "pct_positive_months": 0.4655,
-        "trades": 548,
-        "win_rate": 0.4234
+        "cagr": -0.0257,
+        "sharpe": 0.0303,
+        "max_drawdown": -0.7803,
+        "pct_positive_months": 0.4138,
+        "trades": 568,
+        "win_rate": 0.4085
       },
       "test": {
-        "cagr": 0.139,
-        "sharpe": 0.608,
-        "max_drawdown": -0.2275,
-        "pct_positive_months": 0.5172,
-        "trades": 169,
-        "win_rate": 0.4675
+        "cagr": 0.0867,
+        "sharpe": 0.4413,
+        "max_drawdown": -0.2553,
+        "pct_positive_months": 0.4828,
+        "trades": 174,
+        "win_rate": 0.4368
       }
     }
   ]

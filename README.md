@@ -22,6 +22,7 @@ places no orders and holds no broker credentials.
 | `funfin/strategies/momentum.py` | Milestone 3: slot engine (20-day time stop, trailing stop, market filter) plus breakout, momentum, low-vol, 52-week-high, squeeze, gap-drift, residual-momentum and pullback signals; point-in-time Nifty 500 proxy |
 | `scripts/run_momentum_n500.py` | Milestone-3 runner: Nifty 500 universe, 80/20 train/test split, train-only parameter picks, stress tests |
 | `reports/milestone3.md` | Milestone-3 summary; full table in `reports/nifty500/summary.md` |
+| `scripts/run_high52_target.py` | aman's rule: buy a new 52-week high, sell at +5% or after 21 sessions (intraday target fills); `reports/high52_target.md` |
 | `reports/milestone2.md` | Milestone-2 summary: mean reversion fails the bar (costs exceed the edge) |
 
 ## Run

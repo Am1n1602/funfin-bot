@@ -3,6 +3,34 @@
 Full table: [`reports/nifty500/summary.md`](nifty500/summary.md). Per-strategy JSON (every grid
 point's train and test numbers), test trades and equity curves are next to it.
 
+> **Correction, 16 Dec 2026 (data fix, everything below the line is the original 15 Dec text).**
+> Two loader bugs were found while testing aman's 52-week-high rule: ETFs (LIQUIDBEES, GOLDBEES,
+> CPSEETF...) were in the universe, and stocks moved to NSE's BE (trade-for-trade) series for a
+> few weeks showed a fake gap that the backtest wrote off at -25%. Momentum strategies pick such
+> stocks often, so their results were understated. After the fix (`reports/nifty500/summary.md`,
+> same picks procedure, same 84 trials):
+>
+> | Strategy | Train CAGR / Sharpe / DD / +months | Test CAGR / Sharpe / DD / +months | Bar on test |
+> |---|---|---|---|
+> | lowvol_momentum | 23.3% / 1.14 / -30.3% / 53% | 49.6% / 2.38 / -11.8% / 83% | pass |
+> | lowvol_high52 | 21.2% / 1.06 / -36.8% / 55% | 48.5% / 2.35 / -11.9% / 83% | pass |
+> | residual_momentum | 34.4% / 1.20 / -41.0% / 60% | 37.0% / 1.45 / -19.2% / 66% | no (DD) |
+> | momentum | 34.8% / 1.15 / -55.6% / 62% | 31.3% / 1.13 / -23.7% / 62% | no (DD) |
+> | breakout | 11.7% / 0.56 / -50.3% / 48% | 36.6% / 1.17 / -19.9% / 66% | no |
+> | Nifty 500 B&H | 12.6% / 0.80 / -38.3% / 61% | 18.4% / 1.01 / -16.3% / 69% | - |
+>
+> Every pass still fails the bar in training (drawdowns of -30% or worse). The round-4 guarded
+> version (breadth filter, picked on the old data, not re-picked) re-run on fixed data: train
+> 19.4% / 1.11 / -28.6% / 78%, test 16.3% / 0.97 / -13.9% / 69%, **2025-26 holdout 6.8% / Sharpe
+> 0.79 / DD -7.0% / 71% positive months** (Nifty 500: 3.9% / 0.34 / -14.8%). It beats the index
+> on the holdout with half the drawdown, but misses Sharpe > 1, so it still fails the bar. This
+> holdout run is a bug-fix re-run of an already-spent holdout, not a fresh test.
+>
+> Caveat: some picks are BE-series stocks (surveillance, 2-5% price bands, no intraday). Exits
+> there can get stuck at a band; the backtest assumes the next day's VWAP fills.
+
+---
+
 ## Setup
 
 - Universe: point-in-time Nifty 500 proxy. NSE does not publish historical constituents and the
