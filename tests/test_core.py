@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from funfin.backtest import run_backtest, wide
+from funfin.backtest import run_backtest
 from funfin.costs import EQUITY_DELIVERY, EQUITY_ETF_DELIVERY
 from funfin.data import bhavcopy
 from funfin.data.adjust import adjust_symbol
@@ -184,3 +184,69 @@ def test_adjust_split_when_prev_close_not_adjusted():
     out = adjust_symbol(df)
     assert out["close"].iloc[0] == pytest.approx(129.25)
     assert len(out.attrs["actions"]) == 1
+
+
+# --- milestone 2: mean reversion ----------------------------------------------------
+from funfin.strategies import mean_reversion as mr  # noqa: E402
+
+
+def test_rsi2_extremes():
+    idx = pd.bdate_range("2020-01-01", periods=6)
+    c = pd.DataFrame({"UP": [1, 2, 3, 4, 5, 6], "DN": [6, 5, 4, 3, 2, 1]}, index=idx, dtype=float)
+    r = mr.rsi(c, 2)
+    assert r["UP"].iloc[-1] == 100 and r["DN"].iloc[-1] == pytest.approx(0)
+
+
+def _mr_frame(n=260):
+    idx = pd.bdate_range("2020-01-01", periods=n)
+    up = np.linspace(100, 200, n)
+    a = up.copy()
+    a[230:233] = a[229] * np.array([0.97, 0.94, 0.92])  # sharp dip in an uptrend
+    return pd.DataFrame({"A": a, "B": up}, index=idx)
+
+
+def test_mr_enters_on_dip_and_exits_on_bounce():
+    c = _mr_frame()
+    uni = pd.DataFrame(True, index=c.index, columns=c.columns)
+    w = mr.targets(c, uni, rsi_entry=10, exit_ma=5, max_hold=10, slots=2, trend=200)
+    assert w["B"].sum() == 0                    # steady uptrend never oversold
+    assert w["A"].iloc[229] == 0 and w["A"].iloc[230] == 0.5
+    on = w["A"][w["A"] > 0]
+    assert on.index[-1] < c.index[-1]           # bounce back above SMA5 closes it
+    assert len(on) <= 10
+
+
+def test_mr_time_stop_and_slots_cap():
+    idx = pd.bdate_range("2020-01-01", periods=240)
+    base = np.linspace(100, 300, 240)
+    c = pd.DataFrame({s: base.copy() for s in "ABC"}, index=idx)
+    for s in "ABC":  # all dip then keep sliding slowly: no bounce above SMA5
+        c.loc[c.index[215:], s] = base[214] * (0.99 ** np.arange(1, 26))
+    uni = pd.DataFrame(True, index=idx, columns=c.columns)
+    w = mr.targets(c, uni, rsi_entry=30, exit_ma=5, max_hold=4, slots=2, trend=100)
+    assert (w.sum(axis=1) <= 1 + 1e-9).all() and ((w > 0).sum(axis=1) <= 2).all()
+    run = (w["A"] > 0).astype(int)
+    longest = (run.groupby((run == 0).cumsum()).cumsum()).max()
+    assert longest <= 4
+
+
+def test_universe_is_point_in_time_and_monthly():
+    idx = pd.bdate_range("2020-01-01", periods=80)
+    c = pd.DataFrame(100.0, index=idx, columns=["A", "B"])
+    t = pd.DataFrame({"A": 1e9, "B": 1e6}, index=idx)
+    t.loc[idx[30]:, "B"] = 1e12  # B becomes the most liquid mid-February
+    u = mr.liquid_universe(c, t, top_n=1, liq_days=10, min_history=5)
+    feb = idx[(idx.month == 2)]
+    assert u.loc[feb[0], "A"] and not u.loc[feb[0], "B"]  # ranked on January data
+    mar = idx[(idx.month == 3)]
+    assert u.loc[mar[0], "B"]
+
+
+def test_stale_position_written_off():
+    idx = pd.bdate_range("2020-01-01", periods=12)
+    close = pd.DataFrame({"X": [100.0] * 4 + [np.nan] * 8}, index=idx)
+    tgt = pd.DataFrame({"X": 1.0}, index=idx)
+    res = run_backtest(close, close, tgt, capital=10_000, slippage=0.0, stale_exit_days=5)
+    se = res.fills[res.fills["side"] == "stale_exit"]
+    assert len(se) == 1 and se["price"].iloc[0] == pytest.approx(75.0)
+    assert res.positions["X"].iloc[-1] == 0

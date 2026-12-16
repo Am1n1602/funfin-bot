@@ -87,3 +87,49 @@ def walk_forward(
     # signal of the last pre-OOS day must not leak a position into the first OOS day
     result = run_backtest(open_is, close_is, spliced, start=oos_start, **bt_kwargs)
     return result, folds
+
+
+@dataclass
+class Split:
+    train_start: pd.Timestamp
+    train_end: pd.Timestamp
+    test_start: pd.Timestamp
+    test_end: pd.Timestamp
+    params: dict
+    train_score: float
+    ranking: list  # (params, train score) for every combo, best first
+
+
+def train_test_split(
+    open_: pd.DataFrame,
+    close: pd.DataFrame,
+    target_fn: TargetFn,
+    grid: dict[str, list],
+    holdout_start: pd.Timestamp,
+    train_frac: float = 0.8,
+    warmup_days: int = 252,
+    objective: str = "sharpe",
+    **bt_kwargs,
+) -> tuple[BacktestResult, BacktestResult, Split]:
+    """Single chronological split of the pre-holdout data: tune on the first ``train_frac``
+    of the trading days (after ``warmup_days`` for indicators), then run the chosen params
+    once on the rest. Returns (train run, test run, split)."""
+    close_is = close[close.index < holdout_start]
+    open_is = open_[open_.index < holdout_start]
+    days = close_is.index[warmup_days:]
+    cut = int(len(days) * train_frac)
+    tr_s, tr_e, te_s, te_e = days[0], days[cut - 1], days[cut], days[-1]
+    combos = param_grid(grid)
+    scored, tgts = [], {}
+    for i, p in enumerate(combos):
+        t = target_fn(close_is, **p)
+        tgts[i] = t
+        r = run_backtest(open_is, close_is, t, start=tr_s, end=tr_e, **bt_kwargs)
+        scored.append((i, summarize(r.equity)[objective]))
+    scored.sort(key=lambda x: (pd.notna(x[1]), x[1]), reverse=True)
+    best_i, best = scored[0]
+    train = run_backtest(open_is, close_is, tgts[best_i], start=tr_s, end=tr_e, **bt_kwargs)
+    test = run_backtest(open_is, close_is, tgts[best_i], start=te_s, end=te_e, **bt_kwargs)
+    split = Split(tr_s, tr_e, te_s, te_e, combos[best_i], best,
+                  [(combos[i], s) for i, s in scored])
+    return train, test, split
