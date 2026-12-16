@@ -29,12 +29,12 @@ Details: [stocks](mean_reversion.md), [stocks, open fills](mean_reversion_open_f
 2. **Only deep dips cover the costs.** Requiring a 10%+ fall over 3 days lifts the gross bounce
    to about 1.2% per trade, and the walk-forward picked that filter every single year. But those
    setups are rare (~22 trades a year), so the account sits in cash most of the time, and the
-   losers are large (avg loss -5.4%, worst -39.6%: buying stocks that are falling hard
-   sometimes means buying the start of a collapse). Hence low CAGR *and* a -31% drawdown.
+   losers are large (avg loss -6.6%, worst -72% INFIBEAM 2018: buying stocks that are falling hard
+   sometimes means buying the start of a collapse). Hence low CAGR *and* a -46% drawdown.
 3. **ETFs are cheap to trade but barely mean-revert.** Index dips bounce ~0.4-0.5% before
    costs in the best settings, about 3%/yr gross while invested only part of the time.
 4. **Fragile.** Doubling costs or trading one day late turns both versions negative.
-   Year-to-year results swing from -11% (2015) to +23% (2024) on stocks.
+   Year-to-year results swing widely on stocks.
 
 ## What was done about bias
 
