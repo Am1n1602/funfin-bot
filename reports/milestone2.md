@@ -7,12 +7,15 @@ Zerodha delivery costs, fills at the next day's VWAP. The 2025-26 holdout was ne
 |---|---|---|---|---|---|
 | **Bar to pass** | > baseline | > 1.0 | better than -15% | ≥ 60% | ≥ 100 |
 | Baseline: NIFTYBEES trend filter (milestone 1) | 8.4% | 0.88 | -19.0% | 48% | 37 |
-| Stocks: RSI(2) dip-buy, top-100 liquid, tuned yearly | 2.6% | 0.25 | -31.3% | 48% | 223 |
-| Same, before any costs or slippage | 6.0% | 0.47 | -30.9% | 54% | 223 |
-| Same, filled at next open instead of VWAP | 2.2% | 0.22 | -37.1% | 45% | 223 |
-| Stocks, classic untuned RSI(2)<10, 5 slots | -23.8% | -1.46 | -93.8% | 29% | 1,985 |
+| Stocks: RSI(2) dip-buy, top-100 liquid, tuned yearly | 1.0% | 0.15 | -46.2% | 53% | 218 |
+| Same, before any costs or slippage | 4.1% | 0.36 | -44.0% | 57% | 218 |
+| Same, filled at next open instead of VWAP | 4.2% | 0.36 | -33.0% | 51% | 221 |
+| Stocks, classic untuned RSI(2)<10, 5 slots | -20.6% | -1.22 | -90.6% | 32% | 2,084 |
 | Index ETFs (NIFTYBEES/BANKBEES/JUNIORBEES), tuned yearly | 1.2% | 0.24 | -16.9% | 41% | 165 |
 | Index ETFs, before any costs | 3.0% | 0.57 | -12.7% | 48% | 165 |
+
+Stock rows re-run 16 Dec 2026 with the loader fix from PR 3 (funds dropped, EQ+BE series merged); before the fix
+the tuned stock run read 2.6%/yr, Sharpe 0.25, DD -31%. The worst trade is now INFIBEAM's real -71% crash in Sep 2018.
 
 Details: [stocks](mean_reversion.md), [stocks, open fills](mean_reversion_open_fills.md),
 [ETFs](mean_reversion_etf.md). Trades, daily equity and monthly returns are in the CSVs next to them.
@@ -36,7 +39,7 @@ Details: [stocks](mean_reversion.md), [stocks, open fills](mean_reversion_open_f
 ## What was done about bias
 
 - **Survivorship:** the universe is rebuilt monthly from the full NSE bhavcopy (every EQ stock that
-  traded), so 53 of the 285 stocks that were ever in it had disappeared by end-2024 (mergers,
+  traded), so 51 of the 285 stocks that were ever in it had disappeared by end-2024 (mergers,
   delistings, moves out of EQ). Restricting to survivors made little difference here (top-100
   liquid stocks rarely die), but the code keeps the unbiased universe.
 - **Delisted holdings:** a held stock with no price for 5 sessions is sold at its last close
@@ -56,9 +59,10 @@ Details: [stocks](mean_reversion.md), [stocks, open fills](mean_reversion_open_f
 ## Re-run on Nifty 500 with an 80/20 split (aman's request)
 
 See [nifty500_split.md](nifty500_split.md). Train 2013-01 to 2022-08, test 2022-08 to 2024-12, holdout still locked.
-Point-in-time Nifty 500 proxy: test 18.1%/yr, Sharpe 0.86, DD -29%, 66% positive months. Today's
-Nifty 500 list (biased): test 17.7%/yr, Sharpe 1.03, DD -22%, 59% positive months. Both fail the
-15% drawdown limit, and both only match buying the Nifty 500 index over that window (18.4%/yr, DD -16%).
+After the loader fix: point-in-time Nifty 500 proxy test 6.6%/yr, Sharpe 0.49, DD -21%, 62% positive
+months (was 18.1% before the fix). Today's Nifty 500 list (biased): 18.4%/yr, Sharpe 1.05, DD -20%, 66%
+positive months. Both fail the 15% drawdown limit; the honest one trails the Nifty 500 index
+(18.4%/yr, DD -16%) by a wide margin.
 
 ## Recommendation
 

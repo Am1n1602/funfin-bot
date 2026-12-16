@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T18:07:43",
+  "generated": "2026-12-16T21:46:55",
   "data": {
     "first": "2012-01-02",
     "last": "2024-12-31",
@@ -32,7 +32,6 @@
       "INDIABULLS",
       "INFRATEL",
       "JETAIRWAYS",
-      "JPASSOCIAT",
       "JUBILANT",
       "L&TFH",
       "LTI",
@@ -45,7 +44,6 @@
       "PANTALOONR",
       "PVR",
       "RANBAXY",
-      "RCOM",
       "RELCAPITAL",
       "SATYAMCOMP",
       "SESAGOA",
@@ -111,7 +109,7 @@
         "slots": 3,
         "use_regime": false
       },
-      "train_sharpe": 0.784
+      "train_sharpe": 0.806
     },
     {
       "train": "2013-01-01..2015-12-31",
@@ -123,7 +121,7 @@
         "slots": 5,
         "use_regime": false
       },
-      "train_sharpe": 0.716
+      "train_sharpe": 0.726
     },
     {
       "train": "2014-01-01..2016-12-31",
@@ -132,10 +130,10 @@
         "rsi_entry": 5.0,
         "min_drop": 0.1,
         "exit_ma": 10,
-        "slots": 3,
+        "slots": 5,
         "use_regime": false
       },
-      "train_sharpe": 0.337
+      "train_sharpe": 0.376
     },
     {
       "train": "2015-01-01..2017-12-31",
@@ -159,7 +157,7 @@
         "slots": 3,
         "use_regime": false
       },
-      "train_sharpe": 0.743
+      "train_sharpe": 0.966
     },
     {
       "train": "2017-01-01..2019-12-31",
@@ -167,23 +165,23 @@
       "params": {
         "rsi_entry": 10.0,
         "min_drop": 0.1,
-        "exit_ma": 10,
+        "exit_ma": 5,
         "slots": 3,
         "use_regime": false
       },
-      "train_sharpe": 0.889
+      "train_sharpe": 1.197
     },
     {
       "train": "2018-01-01..2020-12-31",
       "test": "2021-01-01..2021-12-31",
       "params": {
-        "rsi_entry": 20.0,
+        "rsi_entry": 5.0,
         "min_drop": 0.1,
         "exit_ma": 5,
         "slots": 3,
         "use_regime": true
       },
-      "train_sharpe": 1.01
+      "train_sharpe": 1.162
     },
     {
       "train": "2019-01-01..2021-12-31",
@@ -195,7 +193,7 @@
         "slots": 3,
         "use_regime": true
       },
-      "train_sharpe": 1.149
+      "train_sharpe": 1.135
     },
     {
       "train": "2020-01-01..2022-12-31",
@@ -203,11 +201,11 @@
       "params": {
         "rsi_entry": 5.0,
         "min_drop": 0.1,
-        "exit_ma": 10,
+        "exit_ma": 5,
         "slots": 5,
         "use_regime": true
       },
-      "train_sharpe": 1.206
+      "train_sharpe": 1.22
     },
     {
       "train": "2021-01-01..2023-12-31",
@@ -217,28 +215,28 @@
         "min_drop": 0.1,
         "exit_ma": 5,
         "slots": 5,
-        "use_regime": false
+        "use_regime": true
       },
-      "train_sharpe": 1.151
+      "train_sharpe": 1.131
     }
   ],
   "oos": {
     "start": "2015-01-01",
     "end": "2024-12-31",
-    "final_equity": 64376.55,
-    "cagr": 0.025598246934290136,
-    "vol": 0.1482929639372018,
-    "sharpe": 0.24930004073276787,
-    "max_drawdown": -0.31317654651902116,
+    "final_equity": 55495.78,
+    "cagr": 0.010484400415789796,
+    "vol": 0.146676192395554,
+    "sharpe": 0.148532611001911,
+    "max_drawdown": -0.46187681801043934,
     "months": 120,
-    "pct_positive_months": 0.475,
+    "pct_positive_months": 0.5333333333333333,
     "longest_losing_streak_m": 3,
-    "worst_month": -0.20345023356973968,
-    "trades": 223,
-    "win_rate": 0.6143497757847534,
-    "avg_trade_ret": 0.007497206600188487,
+    "worst_month": -0.4065214101947795,
+    "trades": 218,
+    "win_rate": 0.6559633027522935,
+    "avg_trade_ret": 0.007574102330116418,
     "max_bars_held": 10,
-    "total_trade_costs": 9603.987430430876
+    "total_trade_costs": 8545.01891478043
   },
   "baseline": {
     "name": "NIFTYBEES trend filter (milestone 1)",
@@ -251,116 +249,116 @@
     "2x costs and slippage": {
       "start": "2015-01-01",
       "end": "2024-12-31",
-      "final_equity": 45230.69,
-      "cagr": -0.009976004761878987,
-      "vol": 0.14658358001228705,
-      "sharpe": 0.004588374962628192,
-      "max_drawdown": -0.3974476767711307,
+      "final_equity": 39743.9,
+      "cagr": -0.022698240095217037,
+      "vol": 0.14650923932081014,
+      "sharpe": -0.08414021959981972,
+      "max_drawdown": -0.5116566538672664,
       "months": 120,
-      "pct_positive_months": 0.425,
+      "pct_positive_months": 0.48333333333333334,
       "longest_losing_streak_m": 4,
-      "worst_month": -0.21188619240214157,
-      "trades": 223,
-      "win_rate": 0.5829596412556054,
-      "avg_trade_ret": 0.00140942976266859,
+      "worst_month": -0.4135548918567541,
+      "trades": 218,
+      "win_rate": 0.6422018348623854,
+      "avg_trade_ret": 0.0012404156648532665,
       "max_bars_held": 10,
-      "total_trade_costs": 17203.844076750218
+      "total_trade_costs": 15582.400851561197
     },
     "entries and exits 1 day late": {
       "start": "2015-01-01",
       "end": "2024-12-31",
-      "final_equity": 41529.21,
-      "cagr": -0.018393863799181176,
-      "vol": 0.1343291623065713,
-      "sharpe": -0.07306342571827244,
-      "max_drawdown": -0.37429041385765693,
+      "final_equity": 37002.66,
+      "cagr": -0.029658727438053978,
+      "vol": 0.13661993138789105,
+      "sharpe": -0.15376177426419227,
+      "max_drawdown": -0.5097540213301648,
       "months": 120,
-      "pct_positive_months": 0.44166666666666665,
-      "longest_losing_streak_m": 3,
-      "worst_month": -0.20585127271508696,
-      "trades": 223,
-      "win_rate": 0.5067264573991032,
-      "avg_trade_ret": -0.00014923424407344764,
+      "pct_positive_months": 0.49166666666666664,
+      "longest_losing_streak_m": 4,
+      "worst_month": -0.3534060306897524,
+      "trades": 218,
+      "win_rate": 0.5275229357798165,
+      "avg_trade_ret": -0.0015975702423545054,
       "max_bars_held": 10,
-      "total_trade_costs": 8608.941848704884
+      "total_trade_costs": 7766.527082209862
     },
     "no costs, no slippage (edge before costs)": {
       "start": "2015-01-01",
       "end": "2024-12-31",
-      "final_equity": 89231.91,
-      "cagr": 0.059640284005487265,
-      "vol": 0.14870286238973932,
-      "sharpe": 0.4732995284454619,
-      "max_drawdown": -0.30946988874619097,
+      "final_equity": 74938.74,
+      "cagr": 0.0413004176213696,
+      "vol": 0.1480348510104698,
+      "sharpe": 0.3558143792820453,
+      "max_drawdown": -0.4396983140195331,
       "months": 120,
-      "pct_positive_months": 0.5416666666666666,
+      "pct_positive_months": 0.5666666666666667,
       "longest_losing_streak_m": 3,
-      "worst_month": -0.1958041728770994,
-      "trades": 223,
-      "win_rate": 0.6636771300448431,
-      "avg_trade_ret": 0.01305937319039194,
+      "worst_month": -0.4067027111633298,
+      "trades": 218,
+      "win_rate": 0.7110091743119266,
+      "avg_trade_ret": 0.01333145405991735,
       "max_bars_held": 10,
       "total_trade_costs": 0.0
     },
     "fixed params {'rsi_entry': 10.0, 'exit_ma': 5, 'max_hold': 10, 'slots': 5, 'use_regime': False}": {
       "start": "2015-01-01",
       "end": "2024-12-31",
-      "final_equity": 3303.57,
-      "cagr": -0.23794702714097704,
-      "vol": 0.17866093172141329,
-      "sharpe": -1.4625824926760351,
-      "max_drawdown": -0.9380159735512121,
+      "final_equity": 4991.49,
+      "cagr": -0.20583204993411996,
+      "vol": 0.17927929951209223,
+      "sharpe": -1.2220232203732182,
+      "max_drawdown": -0.9064770820775054,
       "months": 120,
-      "pct_positive_months": 0.2916666666666667,
-      "longest_losing_streak_m": 17,
-      "worst_month": -0.2821342759512949,
-      "trades": 1985,
-      "win_rate": 0.47002518891687656,
-      "avg_trade_ret": -0.007436389862504005,
+      "pct_positive_months": 0.31666666666666665,
+      "longest_losing_streak_m": 11,
+      "worst_month": -0.2566722512289905,
+      "trades": 2084,
+      "win_rate": 0.48272552783109407,
+      "avg_trade_ret": -0.006107922535509679,
       "max_bars_held": 10,
-      "total_trade_costs": 53509.75647228178
+      "total_trade_costs": 57662.3731894316
     },
     "fixed params, survivors-only universe (biased, for comparison)": {
       "start": "2015-01-01",
       "end": "2024-12-31",
-      "final_equity": 3800.97,
-      "cagr": -0.22718222355037654,
-      "vol": 0.17267377026306774,
-      "sharpe": -1.436654591859001,
-      "max_drawdown": -0.9296733427261894,
+      "final_equity": 4221.53,
+      "cagr": -0.21902830075697644,
+      "vol": 0.1751518440226399,
+      "sharpe": -1.3525393070080314,
+      "max_drawdown": -0.9221836525877211,
       "months": 120,
       "pct_positive_months": 0.3333333333333333,
       "longest_losing_streak_m": 13,
-      "worst_month": -0.26737862952544045,
-      "trades": 1979,
-      "win_rate": 0.4744820616472966,
-      "avg_trade_ret": -0.00706055462684109,
+      "worst_month": -0.31006661904260446,
+      "trades": 2005,
+      "win_rate": 0.4758104738154613,
+      "avg_trade_ret": -0.006636659014654443,
       "max_bars_held": 10,
-      "total_trade_costs": 52832.9839931515
+      "total_trade_costs": 54134.54482541727
     }
   },
   "yearly_returns": {
-    "2015": -0.10797494010202413,
-    "2016": -0.024697474558232235,
-    "2017": 0.13150593438772518,
-    "2018": -0.04987790115126356,
-    "2019": 0.05160257660018419,
-    "2020": -0.07829450291395457,
-    "2021": -0.014900467134620343,
-    "2022": 0.04331639745301552,
-    "2023": 0.11881377588240993,
-    "2024": 0.2351145592885513
+    "2015": -0.10799089418497376,
+    "2016": 0.010338638804409328,
+    "2017": 0.16300628523154082,
+    "2018": -0.13791526960161704,
+    "2019": 0.06638098066769627,
+    "2020": -0.31366290367766103,
+    "2021": 0.18552170548092684,
+    "2022": 0.038783380308531346,
+    "2023": 0.08628557272993165,
+    "2024": 0.25456535678675407
   },
   "stale_exits": [],
   "trade_stats": {
-    "closed_trades": 223,
-    "avg_hold_bars": 6.031390134529148,
-    "avg_win": 0.046251220363761135,
-    "avg_loss": -0.054238838581316784,
-    "worst_trade": -0.39596097708000483,
+    "closed_trades": 218,
+    "avg_hold_bars": 5.532110091743119,
+    "avg_win": 0.04629379584197488,
+    "avg_loss": -0.06625144663249373,
+    "worst_trade": -0.718150431911221,
     "best_trade": 0.22659718464721681,
-    "costs_share_of_gross": 0.11967621506945139,
-    "trades_per_year": 22.487782992821646
+    "costs_share_of_gross": 0.11937991267112301,
+    "trades_per_year": 22.050540016615898
   },
   "criteria": {
     "positive_months>=60%": false,

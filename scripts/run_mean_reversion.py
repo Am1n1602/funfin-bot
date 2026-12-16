@@ -61,17 +61,31 @@ BASELINE = {"name": "NIFTYBEES trend filter (milestone 1)", "cagr": 0.084, "shar
 
 
 # --------------------------------------------------------------------------- data
-def load(start: str) -> tuple[pd.DataFrame, dict]:
-    cache = DATA / f"eq_adjusted_{start}_{LAST_IN_SAMPLE}.pkl"
+def load(start: str, shares_only: bool = True) -> tuple[pd.DataFrame, dict]:
+    """Bhavcopy prices up to end-2024, split-adjusted.
+
+    ``shares_only``: company shares only (ISIN INE...; ETFs and other funds, INF..., dropped),
+    with EQ and BE (trade-for-trade) series merged. NSE moves stocks under surveillance into
+    BE for weeks (SUZLON Oct 2023 - Jan 2024) and they stay tradable for delivery, so an
+    EQ-only history shows a fake gap that the stale-exit rule would write off at -25%.
+    ``shares_only=False`` keeps the old EQ-only load with funds, for the ETF run.
+    """
+    kind = "eqbe_shares" if shares_only else "eq_adjusted"
+    cache = DATA / f"{kind}_{start}_{LAST_IN_SAMPLE}.pkl"
     if cache.exists():
         return pickle.loads(cache.read_bytes())
     t0 = time.time()
-    raw = BhavcopyStore(DATA / "bhavcopy").load(dt.date.fromisoformat(start), LAST_IN_SAMPLE)
+    series = ("EQ", "BE") if shares_only else ("EQ",)
+    raw = BhavcopyStore(DATA / "bhavcopy").load(dt.date.fromisoformat(start), LAST_IN_SAMPLE, series=series)
     if raw.empty:
         sys.exit("no bhavcopy cached: run `python scripts/run_baseline.py sync` first")
+    if shares_only:
+        raw = raw[~raw["isin"].astype(str).str.startswith("INF")]
     raw = raw.dropna(subset=["close"])
-    raw = raw.drop_duplicates(["symbol", "date"], keep="last")
-    print(f"loaded {len(raw):,} EQ rows, {raw['symbol'].nunique()} symbols in {time.time() - t0:.0f}s")
+    raw["_eq"] = raw["series"] == "EQ"  # if a symbol prints in both on one day, keep EQ
+    raw = (raw.sort_values(["symbol", "date", "_eq"])
+           .drop_duplicates(["symbol", "date"], keep="last").drop(columns="_eq"))
+    print(f"loaded {len(raw):,} rows ({'+'.join(series)}), {raw['symbol'].nunique()} symbols in {time.time() - t0:.0f}s")
     parts, actions = [], {}
     for sym, g in raw.groupby("symbol", sort=False):
         adj = adjust_symbol(g)
@@ -110,7 +124,7 @@ def nifty50(close_index: pd.DatetimeIndex) -> pd.Series | None:
 
 # --------------------------------------------------------------------------- run
 def cmd_run(a):
-    px, actions = load(a.start)
+    px, actions = load(a.start, shares_only=a.universe != "etf")
     px = px[px["date"] < HOLDOUT_START]
     etf = a.universe == "etf"
     if etf:
