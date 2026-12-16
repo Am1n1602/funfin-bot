@@ -49,3 +49,22 @@ selling everything when the Nifty 500 closes below its 200-day average. None bri
 drawdown under -31% (range -31% to -43%), and most cut training returns. The losses come from long
 mid/small-cap bear phases (2015-16, 2018-19, March 2020), not single crash days, so 20-day trades
 keep re-entering into them. Script: `scripts/crash_guard_check.py`.
+
+## Round 4: broader crash guards, then the 2025-26 holdout (aman chose "fix crash risk first")
+
+24 combinations on **train only** (`scripts/crash_guard_round4.py`, table in
+`reports/nifty500/crash_guard_round4_train.csv`): market breadth filter (share of the universe
+above its 200-day average >= 50% / 60%), top-200 universe, 15% volatility-targeted sizing, and an
+8% drawdown pause. Drawdown pauses and the top-200 universe hurt. Breadth >= 60% helped most
+(train DD -36.9% to -22.6%). With idle cash in a liquid ETF at 5.5%/yr (the book is ~50% in cash),
+that version was picked and run once on test and once on the untouched holdout:
+
+| Window | CAGR | Sharpe | Max DD | +months | Trades | Nifty 500 B&H CAGR / Sharpe / DD |
+|---|---|---|---|---|---|---|
+| Train 2013-01 to 2022-08 | 18.1% | 1.07 | -20.9% | 78% | 301 | 12.6% / 0.80 / -38.3% |
+| Test 2022-08 to 2024-12 | 27.4% | 1.61 | -12.5% | 72% | 105 | 18.4% / 1.01 / -16.3% |
+| **Holdout 2025-01 to 2026-12** | **2.0%** | **0.23** | **-12.0%** | 67% | 50 | 3.9% / 0.34 / -14.8% |
+
+**It fails the holdout.** It made 2%/yr, less than the index and less than the 5.5% the idle cash
+alone was assumed to earn, so the stock trades lost money in 2025-26. The drawdown guard did hold
+(-12%), but there was no edge left. The holdout is now spent for this strategy family; 120 trials in total.

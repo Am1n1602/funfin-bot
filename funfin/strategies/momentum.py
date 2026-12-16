@@ -44,17 +44,36 @@ def market_ok(index_close: pd.Series | None, dates: pd.DatetimeIndex, sma: int =
 
 def slot_targets(close: pd.DataFrame, score: pd.DataFrame, slots: int = 5, max_hold: int = 20,
                  stop: float = 0.0, trail: float = 0.0, exit_ma: int = 0, cooldown: int = 20,
-                 regime: np.ndarray | None = None, regime_exit: bool = False) -> pd.DataFrame:
-    """Equal-weight slot portfolio from a daily candidate ``score`` (NaN = not a candidate)."""
+                 regime: np.ndarray | None = None, regime_exit: bool = False,
+                 size: np.ndarray | None = None, dd_pause: float = 0.0,
+                 pause_days: int = 40) -> pd.DataFrame:
+    """Equal-weight slot portfolio from a daily candidate ``score`` (NaN = not a candidate).
+
+    Crash guards (all off by default):
+    * ``size``: per-day multiplier (0-1) applied to a new position's weight at entry, e.g.
+      volatility targeting; the weight then stays fixed for the trade, so it doesn't churn.
+    * ``dd_pause``: track the book's own paper equity (close to close, before costs); when it
+      falls ``dd_pause`` below its peak, open no new trades for ``pause_days`` sessions, then
+      restart the peak from there.
+    """
     px = close.to_numpy()
+    rets = np.nan_to_num(close.pct_change(fill_method=None).to_numpy(), nan=0.0)
+    paper, peak, paused_until = 1.0, 1.0, -1
     sc = score.reindex_like(close).to_numpy()
     sma_x = close.rolling(exit_ma, min_periods=exit_ma).mean().to_numpy() if exit_ma else None
     reg = np.ones(len(close), dtype=bool) if regime is None else regime
     w = np.zeros_like(px, dtype=float)
-    held: dict[int, list] = {}  # col -> [bars, entry_close, peak_close, days_without_price]
+    held: dict[int, list] = {}  # col -> [bars, entry_close, peak_close, days_without_price, weight]
     last_exit: dict[int, int] = {}
     wt = 1.0 / slots
     for t in range(len(close)):
+        if t > 0 and dd_pause > 0:
+            paper *= 1 + float(w[t - 1] @ rets[t])
+            peak = max(peak, paper)
+            if t > paused_until and paper < peak * (1 - dd_pause):
+                paused_until = t + pause_days
+            if t == paused_until:
+                peak = paper
         for j in list(held):
             h = held[j]
             h[0] += 1
@@ -75,15 +94,15 @@ def slot_targets(close: pd.DataFrame, score: pd.DataFrame, slots: int = 5, max_h
                 del held[j]
                 last_exit[j] = t
         free = slots - len(held)
-        if free > 0 and reg[t]:
+        if free > 0 and reg[t] and t > paused_until:
             row = sc[t]
             cand = np.flatnonzero(~np.isnan(row) & ~np.isnan(px[t]))
             cand = [j for j in cand if j not in held and t - last_exit.get(j, -10**9) > cooldown]
             cand.sort(key=lambda j: -row[j])
             for j in cand[:free]:
-                held[j] = [0, px[t, j], px[t, j], 0]
-        for j in held:
-            w[t, j] = wt
+                held[j] = [0, px[t, j], px[t, j], 0, wt * (1.0 if size is None else float(size[t]))]
+        for j, h in held.items():
+            w[t, j] = h[4]
     return pd.DataFrame(w, index=close.index, columns=close.columns)
 
 
@@ -209,3 +228,20 @@ def lowvol_high52_score(close, universe, vol_pct: float = 0.5, near: float = 0.9
     hi = close.rolling(252, min_periods=200).max()
     sma = close.rolling(trend, min_periods=trend).mean()
     return _ret(close, lookback).where(universe & calm & (close / hi >= near) & (close > sma))
+
+
+def breadth_ok(close: pd.DataFrame, universe: pd.DataFrame, min_share: float = 0.5,
+               sma: int = 200) -> np.ndarray:
+    """True when at least ``min_share`` of the universe closes above its own SMA(``sma``).
+    Catches mid/small-cap bear phases that a cap-weighted index filter misses."""
+    above = (close > close.rolling(sma, min_periods=sma).mean()) & universe
+    share = above.sum(axis=1) / universe.sum(axis=1).replace(0, np.nan)
+    return (share >= min_share).to_numpy()
+
+
+def vol_target_size(index_close: pd.Series, dates: pd.DatetimeIndex, target: float = 0.15,
+                    window: int = 20) -> np.ndarray:
+    """Position-size multiplier min(1, target / realised index volatility)."""
+    s = index_close.reindex(dates).ffill()
+    vol = s.pct_change(fill_method=None).rolling(window, min_periods=window // 2).std() * np.sqrt(252)
+    return (target / vol).clip(upper=1.0).fillna(1.0).to_numpy()
