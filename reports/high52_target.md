@@ -43,3 +43,29 @@ Data fixes found while building this (they apply to all of milestone 3, which wa
 ETFs (ISIN INF..., e.g. LIQUIDBEES, GOLDBEES, which are always at 52-week highs) had slipped into the
 universe, and stocks moved to NSE's BE (trade-for-trade) series showed a fake gap that the backtest
 wrote off at -25%. The loader now keeps company shares only and merges EQ with BE.
+
+
+## Follow-up (18 Dec 2026): +5% target, -3% stop loss, or 21 days
+
+Same setup; both exits are resting orders that fill inside the day (`--sl 0.03`). A day that
+touches both the stop and the target is counted as a stop (we can't see which came first in daily
+data); the optimistic row assumes the target instead, as an upper bound.
+
+| Version | Window | CAGR | Sharpe | Max DD | Trades | Hit +5% | Stopped | Avg stop loss |
+|---|---|---|---|---|---|---|---|---|
+| **+5% target, -3% stop, 21 days** | Train 2013-22 | -47.9% | -3.61 | -99.8% | 1300 | 34% | 66% | -5.8% |
+|  | Test 2022-24 | -56.7% | -4.74 | -86.7% | 882 | 33% | 67% | -4.0% |
+|  | 2025-26 | -42.3% | -3.32 | -66.6% | 598 | 34% | 66% | -3.9% |
+| same, only buy when Nifty 500 > 200-day avg | Train 2013-22 | -47.4% | -3.77 | -99.8% | 1247 | 34% | 65% | -5.6% |
+|  | Test 2022-24 | -54.5% | -4.58 | -85.0% | 846 | 33% | 67% | -4.0% |
+|  | 2025-26 | -21.7% | -1.97 | -42.7% | 364 | 35% | 65% | -3.6% |
+| same, optimistic: target assumed first on days that touch both | Train 2013-22 | -47.2% | -3.66 | -99.8% | 1500 | 37% | 63% | -5.4% |
+|  | Test 2022-24 | -47.6% | -3.68 | -79.2% | 906 | 36% | 64% | -3.9% |
+|  | 2025-26 | -40.8% | -3.21 | -64.8% | 596 | 34% | 65% | -3.9% |
+
+**It fails badly, worse than without the stop.** Two in three trades hit the -3% stop before the
++5% target. A stock that just made a 52-week high typically moves 3-4% a day, so a 3% stop is
+inside its normal noise. Stops also fill below -3% (average -4% to -6% after slippage and gaps). Even
+before any costs the average trade loses 0.2-0.5%, so this is not a cost problem: the price path
+after a 52-week high doesn't favour +5% over -3%. Costs then add 0.6% per trade, and the account
+shrinks until fixed DP charges on tiny orders finish it off (the -99.8% training drawdown).

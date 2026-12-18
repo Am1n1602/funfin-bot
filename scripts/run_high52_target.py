@@ -42,11 +42,11 @@ OUT = r.ROOT / "reports" / "nifty500"
 SLIP = 0.001
 
 
-def simulate(f, uni, start, end, target=0.05, days=21, slots=5, capital=50_000.0, stop=0.0,
+def simulate(f, uni, start, end, target=0.05, days=21, slots=5, capital=50_000.0, stop=0.0, sl=0.0, target_first=False,
              cash_rate=0.0, costs=EQUITY_DELIVERY, slip=SLIP, regime=None):
     c = f["close"]
     dates = c.index
-    px, hi, op, vw = (f[k].to_numpy() for k in ("close", "high", "open", "vwap"))
+    px, hi, lo, op, vw = (f[k].to_numpy() for k in ("close", "high", "low", "open", "vwap"))
     prior_hi = c.shift(1).rolling(252, min_periods=252).max().to_numpy()
     mom = (c / c.shift(126) - 1).to_numpy()
     ok = (uni & (c <= r.MAX_ENTRY_PRICE)).to_numpy() & (px > prior_hi)
@@ -84,7 +84,16 @@ def simulate(f, uni, start, end, target=0.05, days=21, slots=5, capital=50_000.0
                 continue
             tgt = p["entry"] * (1 + target)
             sell_px, why = None, None
-            if not np.isnan(hi[i, j]) and hi[i, j] >= tgt:
+            sl_px = p["entry"] * (1 - sl)
+            hit_t = not np.isnan(hi[i, j]) and hi[i, j] >= tgt
+            if sl and not np.isnan(lo[i, j]) and lo[i, j] <= sl_px and not (target_first and hit_t):
+                # resting stop-loss (SL-M) order: fills at the stop, or at the open on a gap down.
+                # If the same day also touched the target we can't know which came first, so we
+                # assume the stop (conservative).
+                o = op[i, j]
+                fill = min(sl_px, o) if not np.isnan(o) else sl_px
+                sell_px, why = fill * (1 - slip), "stop"
+            elif not np.isnan(hi[i, j]) and hi[i, j] >= tgt:
                 o = op[i, j]
                 # gap above the target: fill at the open, unless the open is a bad print
                 # (ADANIENT's 2015 demerger day opened at the old price)
@@ -128,6 +137,8 @@ def describe(equity, tr):
     if len(tr):
         s["share_hit_target"] = float((tr["exit"] == "target").mean())
         s["avg_days_to_target"] = float(tr.loc[tr["exit"] == "target", "bars_held"].mean())
+        s["share_stopped"] = float((tr["exit"] == "stop").mean())
+        s["avg_stop_ret"] = float(tr.loc[tr["exit"] == "stop", "ret"].mean()) if (tr["exit"] == "stop").any() else 0.0
         s["avg_time_exit_ret"] = float(tr.loc[tr["exit"] == "time", "ret"].mean())
         s["worst_trade"] = float(tr["ret"].min())
     return s
@@ -138,6 +149,10 @@ def main():
     ap.add_argument("--target", type=float, default=0.05)
     ap.add_argument("--days", type=int, default=21)
     ap.add_argument("--slots", type=int, default=5)
+    ap.add_argument("--sl", type=float, default=0.0,
+                    help="intraday stop-loss order at entry*(1-sl), e.g. 0.03 (aman, 18 Dec 2026)")
+    ap.add_argument("--target-first", action="store_true",
+                    help="optimistic bound: when a day touches both stop and target, assume the target")
     ap.add_argument("--stop", type=float, default=0.0, help="not in aman's rule; for sensitivity only")
     ap.add_argument("--cash-rate", type=float, default=0.0)
     ap.add_argument("--regime", action="store_true", help="only buy when Nifty 500 > its 200-day SMA")
@@ -158,7 +173,7 @@ def main():
     windows = {"train": (r.EVAL_START, split - pd.Timedelta(days=1)),
                "test": (split, pd.Timestamp("2024-12-31")),
                "2025_26": (pd.Timestamp("2025-01-01"), f["close"].index[-1])}
-    kw = dict(target=a.target, days=a.days, slots=a.slots, stop=a.stop, cash_rate=a.cash_rate, regime=reg)
+    kw = dict(target=a.target, days=a.days, slots=a.slots, stop=a.stop, sl=a.sl, target_first=a.target_first, cash_rate=a.cash_rate, regime=reg)
     out = {"rules": vars(a)}
     for name, (s, e) in windows.items():
         eqty, tr = simulate(f, uni, s, e, **kw)
@@ -176,7 +191,7 @@ def main():
         s, b, d = out[name], out[name + "_nifty500_bh"], out[name + "_2x_costs"]
         print(f"{name:8s} CAGR {s['cagr']:.1%} Sharpe {s['sharpe']:.2f} DD {s['max_drawdown']:.1%} "
               f"+m {s['pct_positive_months']:.0%} trades {s['trades']} win {s['win_rate']:.0%} "
-              f"hit5% {s.get('share_hit_target', 0):.0%} avgTimeExit {s.get('avg_time_exit_ret', 0):.1%} "
+              f"hit5% {s.get('share_hit_target', 0):.0%} stop {s.get('share_stopped', 0):.0%} avgStop {s.get('avg_stop_ret', 0):.1%} avgTimeExit {s.get('avg_time_exit_ret', 0):.1%} "
               f"worst {s.get('worst_trade', 0):.1%} | 2x costs CAGR {d['cagr']:.1%} S {d['sharpe']:.2f} | "
               f"N500 {b['cagr']:.1%} S {b['sharpe']:.2f} DD {b['max_drawdown']:.1%} +m {b['pct_positive_months']:.0%}")
 
