@@ -250,3 +250,25 @@ def test_stale_position_written_off():
     se = res.fills[res.fills["side"] == "stale_exit"]
     assert len(se) == 1 and se["price"].iloc[0] == pytest.approx(75.0)
     assert res.positions["X"].iloc[-1] == 0
+
+
+def test_slot_engine_time_stop_and_cooldown():
+    from funfin.strategies.momentum import slot_targets
+    idx = pd.bdate_range("2020-01-01", periods=60)
+    close = pd.DataFrame({"A": np.linspace(100, 160, 60), "B": np.linspace(100, 130, 60)}, index=idx)
+    score = pd.DataFrame({"A": 2.0, "B": 1.0}, index=idx)
+    w = slot_targets(close, score, slots=1, max_hold=20, cooldown=20)
+    held_a = (w["A"] > 0).astype(int)
+    runs = held_a.groupby((held_a != held_a.shift()).cumsum()).sum()
+    assert runs.max() <= 20            # never held past the time stop
+    assert (w.sum(axis=1) <= 1 + 1e-9).all()
+    assert w["B"].iloc[21] == 1.0      # A cooling down, B takes the slot
+
+
+def test_slot_engine_trailing_stop():
+    from funfin.strategies.momentum import slot_targets
+    idx = pd.bdate_range("2020-01-01", periods=10)
+    close = pd.DataFrame({"A": [100, 110, 120, 105, 104, 103, 102, 101, 100, 99]}, index=idx, dtype=float)
+    score = pd.DataFrame({"A": [1.0] + [np.nan] * 9}, index=idx)
+    w = slot_targets(close, score, slots=1, trail=0.10)
+    assert w["A"].iloc[2] == 1.0 and w["A"].iloc[3] == 0.0   # 105 < 120 * 0.9
