@@ -4,7 +4,10 @@ Conventions (from the plan's "Model reality" rules):
 
 * ``targets`` holds portfolio weights decided with data up to the close of day t.
   They are executed at the open of day t+1. No look-ahead.
-* Whole shares only, no leverage, no shorting. Sells execute before buys.
+* Whole shares only, no shorting. Sells execute before buys. No leverage unless ``mtf`` is
+  given: then targets may sum to ``leverage`` and the cash shortfall is borrowed through
+  Zerodha's Margin Trading Facility (interest per calendar day, MTF order fees on the
+  borrowed leg, forced square-off past ``mtf.max_stock_leverage``).
 * Every fill pays slippage (a fraction of price, against you) plus Zerodha charges
   from ``funfin.costs``.
 * Orders only happen when a symbol's target weight changes (or when ``rebalance``
@@ -19,7 +22,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from .costs import EQUITY_DELIVERY, ZerodhaCosts
+from .costs import EQUITY_DELIVERY, MTFTerms, ZerodhaCosts
 
 
 @dataclass
@@ -53,6 +56,9 @@ class BacktestResult:
     fills: pd.DataFrame                   # every order
     total_costs: float
     params: dict = field(default_factory=dict)
+    total_interest: float = 0.0            # MTF interest paid (₹)
+    mtf_fees: float = 0.0                  # MTF brokerage + pledge/unpledge (₹), inside total_costs
+    debt: pd.Series | None = None          # MTF funded amount at each close
 
     @property
     def returns(self) -> pd.Series:
@@ -84,6 +90,8 @@ def run_backtest(
     end: pd.Timestamp | None = None,
     stale_exit_days: int = 0,
     stale_haircut: float = 0.25,
+    mtf: MTFTerms | None = None,
+    leverage: float = 1.0,
 ) -> BacktestResult:
     """Simulate ``targets`` (weights, rows = signal dates) on ``open_``/``close`` (wide frames).
 
@@ -93,8 +101,9 @@ def run_backtest(
     """
     open_, close = open_.align(close, join="inner")
     targets = targets.reindex(index=close.index, columns=close.columns).fillna(0.0)
-    if (targets < 0).any().any() or (targets.sum(axis=1) > 1 + 1e-9).any():
-        raise ValueError("targets must be long-only and sum to at most 1 (no leverage)")
+    cap = leverage if mtf is not None else 1.0
+    if (targets < 0).any().any() or (targets.sum(axis=1) > cap + 1e-9).any():
+        raise ValueError(f"targets must be long-only and sum to at most {cap} (leverage)")
 
     dates = close.index
     if start is not None:
@@ -115,9 +124,20 @@ def run_backtest(
     loc = {d: i for i, d in enumerate(close.index)}
     missing = dict.fromkeys(symbols, 0)
     stale_exits = []
+    total_interest = mtf_fees = 0.0
+    mtf_qty = dict.fromkeys(symbols, 0)   # shares of each holding bought on the MTF leg
+    debt_vals = []
+    prev_day = None
     for n, day in enumerate(dates):
         i = loc[day]
-        cash *= 1 + daily_cash
+        if cash > 0:
+            cash *= 1 + daily_cash
+        elif mtf is not None and cash < 0 and prev_day is not None:
+            # interest on yesterday's funded amount for every calendar day since then
+            it = -cash * mtf.daily_rate * (day - prev_day).days
+            cash -= it
+            total_interest += it
+        prev_day = day
         # --- execute yesterday's signal at today's open -------------------------
         if i > 0 and n > 0:
             sig_day = close.index[i - 1]
@@ -142,6 +162,12 @@ def run_backtest(
                         qty = pos[s] - want
                         px = px_open[s] * (1 - slippage)
                         c = costs.charges("sell", qty * px)
+                        if mtf is not None and mtf_qty[s]:
+                            mq = min(mtf_qty[s], qty)
+                            fee = mtf.order_fee(mq * px, "sell")
+                            c += fee
+                            mtf_fees += fee
+                            mtf_qty[s] -= mq
                         cash += qty * px - c
                         total_costs += c
                         fills.append((day, s, "sell", qty, px, c))
@@ -152,12 +178,23 @@ def run_backtest(
                     if want > pos[s]:
                         qty = want - pos[s]
                         px = px_open[s] * (1 + slippage)
-                        while qty > 0 and qty * px + costs.charges("buy", qty * px) > cash:
+                        floor = -(cap - 1.0) * equity_open if mtf is not None else 0.0
+                        while qty > 0 and cash - qty * px - costs.charges("buy", qty * px) < floor:
                             qty -= 1
                         if qty <= 0:
                             continue
                         c = costs.charges("buy", qty * px)
-                        cash -= qty * px + c
+                        after = cash - qty * px - c
+                        if mtf is not None and after < 0:
+                            # CNC leg paid from spare cash, MTF leg only for the shortfall
+                            borrowed = -after - max(0.0, -cash)
+                            mq = min(qty, math.ceil(borrowed / px))
+                            fee = mtf.order_fee(mq * px, "buy")
+                            c += fee
+                            mtf_fees += fee
+                            mtf_qty[s] += mq
+                            after -= fee
+                        cash = after
                         total_costs += c
                         fills.append((day, s, "buy", qty, px, c))
                         _open_trade(open_trades, s, day, px, qty, c)
@@ -183,6 +220,7 @@ def run_backtest(
                     fills.append((day, s, "stale_exit", qty, px, c))
                     _close_trade(open_trades, trades, s, day, px, qty, c)
                     pos[s] = 0
+                    mtf_qty[s] = 0
                     missing[s] = 0
                     stale_exits.append((day, s))
         val = cash
@@ -190,9 +228,32 @@ def run_backtest(
             if pos[s]:
                 p = px_close[s]
                 val += pos[s] * (p if not math.isnan(p) else _last_valid(close[s], day))
+        if mtf is not None and cash < 0:
+            gross = val - cash
+            if val <= 0 or gross > mtf.max_stock_leverage * val:
+                # margin shortfall: broker squares off the whole book at the close
+                for s in symbols:
+                    if not pos[s]:
+                        continue
+                    qty = pos[s]
+                    p = px_close[s]
+                    px = (p if not math.isnan(p) else _last_valid(close[s], day)) * (1 - slippage)
+                    c = costs.charges("sell", qty * px) + mtf.squareoff_fee * (1 + mtf.gst)
+                    if mtf_qty[s]:
+                        fee = mtf.order_fee(mtf_qty[s] * px, "sell")
+                        c += fee
+                        mtf_fees += fee
+                    cash += qty * px - c
+                    total_costs += c
+                    fills.append((day, s, "squareoff", qty, px, c))
+                    _close_trade(open_trades, trades, s, day, px, qty, c)
+                    pos[s] = 0
+                    mtf_qty[s] = 0
+                val = cash
         for t in open_trades.values():
             t.bars_held += 1
         eq_vals.append(val)
+        debt_vals.append(max(0.0, -cash))
         pos_rows.append(dict(pos))
 
     for t in open_trades.values():
@@ -200,7 +261,9 @@ def run_backtest(
     equity = pd.Series(eq_vals, index=dates, name="equity")
     positions = pd.DataFrame(pos_rows, index=dates)
     fills_df = pd.DataFrame(fills, columns=["date", "symbol", "side", "qty", "price", "costs"])
-    return BacktestResult(equity, positions, trades, fills_df, total_costs)
+    return BacktestResult(equity, positions, trades, fills_df, total_costs,
+                          total_interest=total_interest, mtf_fees=mtf_fees,
+                          debt=pd.Series(debt_vals, index=dates, name="debt"))
 
 
 def _last_valid(s: pd.Series, day) -> float:

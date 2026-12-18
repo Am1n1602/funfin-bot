@@ -1,7 +1,7 @@
 # funfin-bot
 
 Research lab for a small (₹50k), cash-only NSE swing-trading bot on Zerodha Kite.
-No F&O, no leverage, holds of at most 20 trading days. Backtests only: this repo
+No F&O, holds of at most 20 trading days, no leverage except the MTF research in milestone 4. Backtests only: this repo
 places no orders and holds no broker credentials.
 
 ## Layout
@@ -23,6 +23,7 @@ places no orders and holds no broker credentials.
 | `scripts/run_momentum_n500.py` | Milestone-3 runner: Nifty 500 universe, 80/20 train/test split, train-only parameter picks, stress tests |
 | `reports/milestone3.md` | Milestone-3 summary; full table in `reports/nifty500/summary.md` |
 | `scripts/run_high52_target.py` | aman's rule: buy a new 52-week high, sell at +5% or after 21 sessions (intraday target fills); `reports/high52_target.md` |
+| `scripts/run_mtf.py` | Milestone 4: Zerodha MTF (margin trading) holding-period study and leveraged portfolio grid; `reports/milestone4.md`, `reports/mtf/` |
 | `reports/milestone2.md` | Milestone-2 summary: mean reversion fails the bar (costs exceed the edge) |
 
 ## Run
