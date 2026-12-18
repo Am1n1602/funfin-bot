@@ -69,3 +69,20 @@ inside its normal noise. Stops also fill below -3% (average -4% to -6% after sli
 before any costs the average trade loses 0.2-0.5%, so this is not a cost problem: the price path
 after a 52-week high doesn't favour +5% over -3%. Costs then add 0.6% per trade, and the account
 shrinks until fixed DP charges on tiny orders finish it off (the -99.8% training drawdown).
+
+
+## Follow-up (18 Dec 2026): +5% target, -5% stop loss, or 21 days
+
+| Version | Window | CAGR | Sharpe | Max DD | Trades | Hit +5% | Stopped | Avg stop loss |
+|---|---|---|---|---|---|---|---|---|
+| **+5% target, -5% stop, 21 days** | Train 2013-22 | -47.7% | -3.58 | -99.8% | 1139 | 45% | 54% | -7.5% |
+|  | Test 2022-24 | -31.5% | -1.79 | -60.2% | 679 | 49% | 51% | -5.8% |
+|  | 2025-26 | -20.8% | -1.19 | -41.0% | 461 | 49% | 50% | -5.7% |
+| same, optimistic: target assumed first on days that touch both | Train 2013-22 | -47.3% | -3.48 | -99.8% | 1237 | 46% | 52% | -7.5% |
+|  | Test 2022-24 | -25.3% | -1.38 | -51.1% | 682 | 50% | 49% | -5.8% |
+|  | 2025-26 | -20.0% | -1.12 | -39.5% | 462 | 49% | 50% | -5.7% |
+
+**Fails too.** It's now roughly a coin flip (about half hit +5%, half hit -5%), but stops fill
+worse than -5% (average -5.7% to -7.5%, because of gap-downs), and costs take ~0.5% per trade.
+Before costs the average trade is -0.1% to -0.5%: buying a fresh 52-week high has no short-term
+edge in these data, so no choice of symmetric target/stop around it makes money.
