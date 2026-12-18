@@ -272,3 +272,31 @@ def test_slot_engine_trailing_stop():
     score = pd.DataFrame({"A": [1.0] + [np.nan] * 9}, index=idx)
     w = slot_targets(close, score, slots=1, trail=0.10)
     assert w["A"].iloc[2] == 1.0 and w["A"].iloc[3] == 0.0   # 105 < 120 * 0.9
+
+
+def test_mtf_borrows_shortfall_and_charges_calendar_day_interest():
+    from funfin.costs import ZERODHA_MTF, ZerodhaCosts
+    free = ZerodhaCosts(stt_buy=0, stt_sell=0, exchange_txn=0, sebi_fee=0, stamp_buy=0,
+                        dp_charge_per_sell=0)
+    days = pd.bdate_range("2024-01-01", periods=12)  # Mon 1 Jan .. Tue 16 Jan
+    px = pd.DataFrame({"A": 100.0}, index=days)
+    tg = pd.DataFrame({"A": 0.0}, index=days)
+    tg.iloc[0:6] = 1.5  # signals Mon 1..Mon 8: buy at Tue 2 open, sell at Wed 10 open (8 days)
+    res = run_backtest(px, px, tg, capital=10_000, costs=free, slippage=0.0,
+                       mtf=ZERODHA_MTF, leverage=1.5)
+    # 150 shares; ₹5,000 + the buy-side MTF fee borrowed for 8 calendar days at 0.04%/day
+    assert res.fills.iloc[0]["qty"] == 150
+    fees = 2 * (15 + 15) * 1.18  # brokerage 0.3% of the ₹5,000 MTF leg = ₹15 (< ₹20 cap)
+    expected = (5_000 + fees / 2) * ((1 + 0.0004) ** 5 * (1 + 0.0012) - 1)
+    assert abs(res.total_interest - expected) < 1e-6
+    assert abs(res.mtf_fees - fees) < 1e-6
+    assert abs(res.equity.iloc[-1] - (10_000 - fees - res.total_interest)) < 1e-6
+
+
+def test_no_mtf_means_no_leverage():
+    days = pd.bdate_range("2024-01-01", periods=3)
+    px = pd.DataFrame({"A": 100.0}, index=days)
+    tg = pd.DataFrame({"A": 1.5}, index=days)
+    import pytest
+    with pytest.raises(ValueError):
+        run_backtest(px, px, tg)

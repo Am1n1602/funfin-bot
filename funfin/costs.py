@@ -74,3 +74,42 @@ EQUITY_INTRADAY = ZerodhaCosts(
     brokerage_rate=0.0003, stt_buy=0.0, stt_sell=0.00025,
     stamp_buy=0.00003, dp_charge_per_sell=0.0,
 )
+
+
+# --------------------------------------------------------------------------- MTF
+@dataclass(frozen=True)
+class MTFTerms:
+    """Zerodha Margin Trading Facility (MTF) terms, from support.zerodha.com (checked 18 Dec 2026).
+
+    * Interest: 0.04% per day (₹40 per lakh, ~14.6%/yr simple) on the funded amount, from T+1
+      until the day the stock is sold. Zerodha's own example charges 10 days for a 10-day hold,
+      so we count calendar days between buy and sell (weekends and holidays included).
+    * Brokerage: ₹20 or 0.3% per executed MTF order, whichever is lower (+18% GST). Delivery
+      (CNC) stays free, so only the MTF leg of a position pays it.
+    * Pledge ₹15 + GST once per stock per buy day; unpledge ₹15 + GST per stock per buy day when
+      sold. STT, stamp, exchange and DP charges are the same as delivery.
+    * Margin per stock: VaR + 3x ELM (F&O stocks) or VaR + 5x ELM (others), so roughly 2-5x on
+      Nifty 500 names. Only cash counts as margin (no pledged collateral). Zerodha squares off
+      (₹50 + GST per order) when the account goes negative.
+    * Funded amount = purchase value minus margin, whatever spare cash sits in the account, so a
+      sensible order splits into a CNC leg paid in cash plus an MTF leg for the shortfall. The
+      backtester models exactly that: it borrows only the shortfall.
+    """
+
+    daily_rate: float = 0.0004
+    brokerage_rate: float = 0.003
+    brokerage_cap: float = 20.0
+    pledge_fee: float = 15.0
+    unpledge_fee: float = 15.0
+    squareoff_fee: float = 50.0
+    gst: float = 0.18
+    max_stock_leverage: float = 3.0   # forced square-off if gross exposure / equity exceeds this
+
+    def order_fee(self, turnover: float, side: str) -> float:
+        """MTF-only fees on one order's MTF leg (on top of delivery charges)."""
+        brk = min(turnover * self.brokerage_rate, self.brokerage_cap)
+        pl = self.pledge_fee if side == "buy" else self.unpledge_fee
+        return (brk + pl) * (1 + self.gst)
+
+
+ZERODHA_MTF = MTFTerms()
