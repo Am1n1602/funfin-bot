@@ -25,6 +25,13 @@ from . import _http
 
 BASE = "https://nsearchives.nseindia.com"
 UDIFF_FROM = dt.date(2024, 7, 8)
+# Saturday/Sunday sessions (budget days, Diwali muhurat, disaster-recovery drills). Skipping one
+# makes the next session's prev_close disagree with our last close, which adjust.py would then
+# mistake for a corporate action and erase that day's real move.
+WEEKEND_SESSIONS = frozenset(dt.date.fromisoformat(d) for d in (
+    "2012-01-07", "2012-03-03", "2012-09-08", "2013-05-11", "2013-11-03", "2014-03-22", "2015-02-28",
+    "2016-10-30", "2019-10-27", "2020-02-01", "2020-11-14", "2023-11-12", "2024-01-20",
+    "2024-03-02", "2024-05-18", "2025-02-01", "2026-02-01", "2026-11-08"))
 COLUMNS = ["date", "symbol", "series", "open", "high", "low", "close", "prev_close",
            "volume", "turnover", "trades", "isin"]
 
@@ -88,7 +95,7 @@ class BhavcopyStore:
         return self.root / str(day.year) / f"{day.isoformat()}.csv.gz"
 
     def get_day(self, day: dt.date) -> pd.DataFrame | None:
-        if day.weekday() >= 5:
+        if day.weekday() >= 5 and day not in WEEKEND_SESSIONS:
             return None
         p = self._path(day)
         if p.exists():
@@ -113,7 +120,8 @@ class BhavcopyStore:
 
     def sync(self, start: dt.date, end: dt.date) -> int:
         n = 0
-        for day in pd.bdate_range(start, end).date:
+        weekends = [d for d in WEEKEND_SESSIONS if start <= d <= end]
+        for day in sorted([*pd.bdate_range(start, end).date, *weekends]):
             if self.get_day(day) is not None:
                 n += 1
         return n
