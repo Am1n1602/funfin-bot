@@ -27,7 +27,9 @@ PRICE_COLS = ["open", "high", "low", "close", "prev_close"]
 SPLIT_RATIOS = (2, 3, 4, 5, 10, 20, 50, 100)
 GAP_LIMITS = (0.6, 2.0)
 # symbol -> {ex-date: price ratio}; ratio = first clean close after / last close before
-MANUAL_ACTIONS = {"ADANIENT": {"2015-06-03": 109.75 / 637.0}}
+MANUAL_ACTIONS = {"ADANIENT": {"2015-06-03": 109.75 / 637.0},
+                  # commercial-vehicle demerger, opened 39.5% lower (just inside GAP_LIMITS)
+                  "TATAMOTORS": {"2025-10-14": 400.0 / 660.75}, "TMPV": {"2025-10-14": 400.0 / 660.75}}
 
 
 def adjust_symbol(df: pd.DataFrame, tol: float = 0.01) -> pd.DataFrame:

@@ -300,3 +300,13 @@ def test_no_mtf_means_no_leverage():
     import pytest
     with pytest.raises(ValueError):
         run_backtest(px, px, tg)
+
+
+def test_weekend_sessions_are_fetched(tmp_path):
+    import datetime as dt
+    from funfin.data.bhavcopy import BhavcopyStore
+    asked = []
+    store = BhavcopyStore(tmp_path, fetch=lambda u: asked.append(u), pause=0)
+    store.sync(dt.date(2020, 1, 31), dt.date(2020, 2, 3))
+    assert any("cm01FEB2020" in u for u in asked)      # Saturday budget session
+    assert not any("cm02FEB2020" in u for u in asked)  # ordinary Sunday
